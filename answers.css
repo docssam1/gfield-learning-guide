@@ -1,0 +1,95 @@
+
+#flow .answer{width:100%;padding:18px 0;border-top:1px solid #d9e4f3;scroll-margin-top:120px}
+.answer:focus{outline:2px solid #ce7431;outline-offset:3px}
+.panel header,.reportNav{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.panel header span,.answer em,.breakdown span,.rubric span{font-size:14px;color:#536587;font-style:normal}
+.answer em,.review header b,.breakdown header b{margin-left:auto;color:#145bbb}
+.answer[data-state="미입력"] em{color:#7b8597}
+.answer[data-state="형식 확인"] em,.answer[data-state="일부 입력"] em,.alert{color:#a62d18}
+.answer[data-state="빈칸"] .bubble,.answer[data-state="빈칸"] .shorts,.answer[data-state="빈칸"] textarea[data-writing]{opacity:.5}
+.answer [data-blank]{font-size:14px;padding:6px 10px;min-height:36px}
+.answer [data-blank][aria-pressed=true]{background:#526281}
+.bubble,.shorts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.bubble button{border-radius:50%;padding:0;min-width:44px}
+#content .shorts label{margin:0;flex:1 1 95px;font-size:14px;color:#465c7e}
+.shorts input,.answer [data-writing]{width:100%;min-width:0;border:1px solid #bdcde4;border-radius:10px;padding:12px;font:inherit;font-size:16px;background:#fbfdff;color:#102652;margin-top:6px}
+.answer [data-writing]{line-height:1.6;resize:vertical}
+.shorts input:focus,.answer [data-writing]:focus{outline:2px solid #2168dc}
+.answer details{padding:8px 0 0;margin:0;border:0}
+.answer summary,.breakdown summary{cursor:pointer;font-size:15px;color:#1254b1}
+.panel .stick{z-index:4;box-shadow:0 6px 12px -10px #22366b}
+#content .notice,#content #done{font-size:14px;color:#3e5376}
+#content .notice{padding:14px;border-radius:12px;background:#f1f6ff}
+.report>div{flex:1;padding:17px}.report b{font-size:24px}
+.reportNav{margin:18px 0}
+.essays,.review,.breakdown>div{margin-top:20px;border-top:1px solid #dbe3f2;padding-top:18px}
+.essays header{margin-bottom:12px}
+.review blockquote{font-size:17px;line-height:1.85;background:#f3f6fb;border-radius:10px;padding:15px;margin:10px 0;white-space:pre-line;overflow-wrap:anywhere}
+.review mark.credit{background:#ccf5e8;color:#075344}
+.review mark.loss{background:#ffe6e4;color:#8e1922;text-decoration:underline wavy #bb3140;text-underline-offset:4px}
+.rubric{display:grid;grid-template-columns:54px auto;gap:4px;padding:9px 0;line-height:1.55;overflow-wrap:anywhere}
+.rubric.yes strong{color:#007259}.rubric.no strong{color:#af2432}
+.breakdown p{overflow-wrap:anywhere}
+[data-ink] .c2m-ocr>:not(.oc-tools):not(dialog),[data-ink] .oc-tools>:not(.oc-frame):not(.oc-actions),[data-ink] .oc-tools button:not([data-do="zoom"]):not([data-do="toggleInk"]){display:none!important}
+#content .c2m-ocr p{font-size:14px}
+#content .c2m-ocr label{font-size:14px;margin:8px 0}
+@font-face{font-family:C2MReviewPen;src:url('ocr/pen.woff') format('woff')}
+@media(max-width:520px){
+.bubble{gap:5px}.bubble button{min-width:39px;min-height:40px}
+.panel header{gap:6px}.panel header span,.answer em{font-size:13px}
+#content #done{font-size:13px;margin:6px 0 0}
+.report b{font-size:20px}
+}
+@media print{
+#content .panel{padding:0}#content p,.rubric{font-size:11pt}
+.review,.rubric,.breakdown>div,.pair,blockquote{break-inside:avoid}
+h2,h3,summary,header{break-after:avoid}
+.oc-frame{max-width:330px}
+}
+
+
+
+
+
+.c2m-ocr canvas.oc-ink{position:absolute;inset:0;width:100%;height:100%;outline:0;pointer-events:none}
+
+.oc-sheet{position:relative}
+
+.oc-pen{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+.oc-pen text{font-family:C2MReviewPen,"Nanum Pen Script",cursive;font-weight:400}
+
+.c2m-ocr .oc-viewer{width:min(1240px,97vw);max-width:97vw;max-height:96dvh;box-sizing:border-box;padding:14px;border:0;border-radius:12px;background:white}
+
+.c2m-ocr .oc-viewer::backdrop{background:#061c3aca}
+
+.c2m-ocr .oc-viewer>div{display:flex;align-items:center;justify-content:space-between;padding-bottom:12px}
+
+.c2m-ocr .oc-viewer section{overflow:auto;max-height:calc(96dvh - 100px)}
+
+.c2m-ocr .oc-viewer .oc-sheet{min-width:min(780px,240vw)}
+
+
+.oc-frame.hideMarks .oc-ink,.oc-frame.hideMarks .oc-pen{visibility:hidden}
+#flow .oc-viewer section{padding:0;max-width:none;width:100%}
+#content .oc-viewer .oc-sheet canvas{max-height:none}
+#content .c2m-ocr .oc-frame{width:min(100%,510px)}
+@media print{#content .c2m-ocr .oc-frame{width:300px}.oc-actions{display:none!important}}
+
+@media print{
+ #flow .panel{box-shadow:none;border:0;padding:0}
+ #flow article{margin:12px 0;padding:0}
+ #content h2{font-size:21pt}#content h3{font-size:14pt;margin:10px 0}
+ #content p,.rubric{font-size:10pt;line-height:1.38;margin:5px 0}
+ #content .report>div,.call{padding:9px 12px}
+ .breakdown{padding:5px 0;border:0}
+ .breakdown summary{font-size:12pt}
+ .breakdown>div{display:grid;grid-template-columns:1.3fr 1fr 1fr;align-items:center;gap:2px 10px;margin:0;padding:4px 0}
+ .breakdown header,.breakdown span,#content .breakdown p{font-size:9pt;line-height:1.35;margin:0}
+ .breakdown header{display:flex;justify-content:space-between;gap:2px}
+ .breakdown header b{white-space:nowrap}
+ .breakdown p:not(:first-of-type){grid-column:1/-1;color:#455677}
+ .review blockquote{font-size:11pt;padding:8px;margin:5px 0}
+ .rubric{padding:2px 0}.rubric span{font-size:9pt}
+ #content .c2m-ocr .oc-actions{display:none!important}
+}

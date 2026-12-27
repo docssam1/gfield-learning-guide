@@ -1,0 +1,52 @@
+.c2m-ocr { --oc-teal:#08685f; --oc-line:#b9cec9; color:#1c3737; line-height:1.5; font-size:15px; min-width:0; text-align:left; margin:12px 0; }
+.c2m-ocr *, .c2m-ocr { box-sizing:border-box; }
+.c2m-ocr [hidden], .c2m-ocr .oc-status:empty { display:none !important; }
+.c2m-ocr p { font:inherit; font-size:14px; color:#44615f; margin:8px 0; word-break:keep-all; overflow-wrap:anywhere; }
+.c2m-ocr .oc-actions { display:flex; gap:6px; flex-wrap:wrap; }
+.c2m-ocr button { min-height:44px; font:inherit; font-weight:650; background:#fff; color:var(--oc-teal); border:1px solid var(--oc-line); border-radius:6px; padding:8px 10px; margin:0; cursor:pointer; box-shadow:none; }
+.c2m-ocr .oc-actions button { flex:1 1 auto; font-size:14px; width:auto; white-space:nowrap; }
+.c2m-ocr button:hover:not(:disabled),.c2m-ocr button[aria-pressed=true] { background:#e7f5f0; }
+.c2m-ocr button.oc-main { width:100%; background:var(--oc-teal); border-color:var(--oc-teal); color:#fff; }
+.c2m-ocr button.oc-main:hover:not(:disabled) { background:#05524d; }
+.c2m-ocr button:disabled { opacity:.55; cursor:default; }
+.c2m-ocr :focus-visible { outline:3px solid #288aa1; outline-offset:2px; }
+.c2m-ocr .oc-status { color:var(--oc-teal); font-weight:650; }
+.c2m-ocr .oc-gain { display:flex; gap:10px; min-height:44px; align-items:center; margin:5px 0; font:inherit; font-size:14px; }
+.c2m-ocr .oc-gain input { min-width:0; height:32px; width:0; flex:1; accent-color:var(--oc-teal); margin:0; padding:0; }
+.c2m-ocr .oc-gain output { min-width:40px; text-align:right; }
+.c2m-ocr .oc-frame { margin:12px auto; position:relative; max-width:100%; }
+.c2m-ocr canvas { display:block; width:100%; height:auto; outline:1px solid var(--oc-line); }
+.c2m-ocr .oc-region { position:absolute; inset:0; touch-action:none; user-select:none; overflow:hidden; }
+.c2m-ocr .oc-box { position:absolute; box-shadow:0 0 0 1200px #112e35a1, inset 0 0 0 2px var(--oc-teal); outline:1px solid #fff; cursor:move; }
+.c2m-ocr .oc-box button.oc-grip { display:grid; place-items:center; border:none; position:absolute; margin:0; padding:0; width:44px; height:44px; min-width:0; background:transparent; cursor:crosshair; }
+.c2m-ocr .oc-grip::after { content:""; background:white; border:3px solid var(--oc-teal); width:14px; height:14px; border-radius:50%; }
+.c2m-ocr .oc-grip:focus-visible::after { box-shadow:0 0 0 3px #ffa327; }
+.c2m-ocr [data-corner="0"],.c2m-ocr [data-corner="2"] { left:-22px; }
+.c2m-ocr [data-corner="1"],.c2m-ocr [data-corner="3"] { right:-22px; }
+.c2m-ocr [data-corner="0"],.c2m-ocr [data-corner="1"] { top:-22px; }
+.c2m-ocr [data-corner="2"],.c2m-ocr [data-corner="3"] { bottom:-22px; }
+.c2m-ocr .oc-review { margin:12px 0; }
+.c2m-ocr .oc-review label { font:inherit; font-weight:650; display:block; }
+.c2m-ocr .oc-review textarea { font:inherit; font-size:16px; font-weight:400; display:block; width:100%; padding:10px; color:#173637; background:white; border:1px solid var(--oc-line); border-radius:6px; margin:6px 0; resize:vertical; }
+@media print { .c2m-ocr { display:none !important; } }
+
+.c2m-ocr .oc-editor-title,.c2m-ocr .oc-bar,.c2m-ocr .oc-picks,.c2m-ocr .oc-words{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.c2m-ocr .oc-editor-title{justify-content:space-between;min-height:44px}
+.c2m-ocr .oc-count{color:#6f4600;font-size:14px;font-weight:700}
+.c2m-ocr .oc-count::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:#ffd455;margin-right:6px}
+.c2m-ocr .oc-bar button,.c2m-ocr .oc-words button{font-size:14px;padding:6px 10px}
+.c2m-ocr .oc-words{font-size:13px;margin:6px 0;color:#10685d}
+.c2m-ocr .oc-words button{background:#eff9f6;border-color:#d1e9e3}
+.c2m-ocr .oc-edit{position:relative;border:1px solid var(--oc-line);border-radius:8px;background:white;margin:8px 0;overflow:hidden}
+.c2m-ocr .oc-review .oc-edit textarea,.c2m-ocr .oc-edit .oc-mirror{
+ font:400 17px/1.85 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+ font-kerning:none;letter-spacing:0;word-spacing:0;text-indent:0;text-transform:none;text-align:left;
+ padding:10px 12px;margin:0;white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere;
+ tab-size:4;border:0;border-radius:0;box-sizing:border-box;background:transparent}
+.c2m-ocr .oc-review .oc-edit textarea{position:relative;color:#142e40;resize:vertical;outline:0;overflow:auto}
+.c2m-ocr .oc-edit:focus-within{outline:2px solid #227b79;outline-offset:1px}
+.c2m-ocr .oc-edit .oc-mirror{position:absolute;inset:0;pointer-events:none;overflow:hidden;color:transparent;user-select:none}
+.c2m-ocr .oc-mirror mark{font:inherit;letter-spacing:inherit;word-spacing:inherit;padding:0;margin:0;color:transparent;background:#ffe08a;border-radius:3px;box-shadow:inset 0 -2px #d28b09}
+.c2m-ocr .oc-mirror mark.active{background:#ffb83c}
+.c2m-ocr .oc-picks{min-height:46px;font-size:15px}.c2m-ocr .oc-picks button{min-width:44px}
+.c2m-ocr .oc-picks b{color:#704500;padding:0 4px}
