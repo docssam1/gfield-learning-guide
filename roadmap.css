@@ -1,0 +1,79 @@
+.planFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin:16px 0}
+#content .planFields label{font-size:15px;margin:0}
+#content .planFields select{display:block;width:100%;min-width:0;background:white;padding:9px;font-size:16px}
+.planEntry{border-top:1px solid #d8e1f4;margin-top:18px;padding-top:8px}
+#content .planHint,.planNote{color:#526584;font-size:13px;line-height:1.6}
+#flow>section:has(#personalMap){max-width:1160px}
+.panel:has(#personalMap)>:not(#personalMap){max-width:780px;margin-inline:auto}
+#personalMap{margin:38px 0;padding-top:28px;border-top:3px solid #102d60}
+.planGoal{background:#e6f4ff;border-left:4px solid #086cce;padding:13px 16px;color:#0d3b77;font-weight:800}
+#content .planWhy p{margin:7px 0;font-size:15px}
+.planWhy{margin:18px 0 25px}
+.planWhy b{color:#204f9c;margin-right:9px}
+.planTabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.planTabs button:last-child{margin-left:auto}
+.planYear>header{background:#102b5d;color:white;padding:12px 16px;justify-content:space-between;font-size:18px}
+.planYear>header span{color:#e9f4ff}
+.scrollPlan{position:relative;overflow:auto;overscroll-behavior-x:contain}
+.scrollPlan table{width:100%;min-width:888px;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:14px;text-align:center;letter-spacing:-.035em;color:#112a55;line-height:1.32}
+.scrollPlan th,.scrollPlan td{padding:6px 3px;border:1px solid white;background:#eff4fb;overflow-wrap:anywhere}
+.scrollPlan thead th{background:#e5edfa}
+.scrollPlan th[scope=row],.scrollPlan th[rowspan]{position:sticky;left:0;z-index:1;width:70px;box-shadow:2px 0 3px #0a2e5511}
+.scrollPlan tbody th{color:white;background:var(--strong)}
+.scrollPlan tr{--tint:#e9f3ff;--strong:#215599}
+.scrollPlan [data-lane="심화"]{--tint:#f0edff;--strong:#57429a}
+.scrollPlan [data-lane="연산"]{--tint:#e4f6f5;--strong:#116364}
+.scrollPlan [data-lane="사고력"],.scrollPlan [data-lane="병행"]{--tint:#fff0e5;--strong:#a24515}
+.scrollPlan [data-lane="파이널"]{--tint:#ffedf0;--strong:#ac2c52}
+.scrollPlan [data-lane="과학"]{--tint:#eaf7e9;--strong:#256348}
+.scrollPlan [data-lane="실험"]{--tint:#fff7da;--strong:#845916}
+.scrollPlan td{font-weight:700;background:var(--tint)}
+.scrollPlan td.empty{background:#f7f8fa}
+.scrollPlan a{display:block;min-height:0;color:#154c98}
+.scrollPlan img,.scrollPlan .bookPhoto{display:block;width:38px;height:51px;object-fit:contain;margin:0 auto 5px;filter:drop-shadow(0 2px 2px #13213825)}
+.scienceBook{background-image:url('covers/science-atlas.png');background-repeat:no-repeat}
+.speechList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px;padding:23px 0 12px}
+.speechList .speech{--bg:#e9effd;--accent:#22428c;display:block;position:relative;min-height:0;padding:12px 14px;color:var(--accent);background:var(--bg);font-size:14px;border-radius:10px;line-height:1.5}
+.speechList .field{--bg:#e1f6ef;--accent:#005942}
+.speechList .contest{--bg:#ffebdb;--accent:#913c12}
+.speech:before{content:"";position:absolute;top:-9px;left:19px;border-bottom:10px solid var(--bg);border-right:14px solid transparent}
+.speech span{color:#263d5c;font-weight:500;display:block;margin-top:3px}
+#personalMap .planNote{margin-top:6px}
+@media(max-width:980px){.speechList{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){
+ .planFields,.speechList{grid-template-columns:1fr}
+ #personalMap{margin-inline:-8px}
+ .planTabs button{font-size:14px;padding:6px 9px}
+ .planYear>header{font-size:16px;gap:4px;padding:8px 10px}
+ .planYear>header span{font-size:13px}
+ .scrollPlan table{min-width:835px;font-size:13px}
+ .scrollPlan th[scope=row],.scrollPlan th[rowspan]{width:56px}
+ .planGoal{font-size:15px}
+ .scrollPlan:focus{outline:2px solid #36c;outline-offset:1px}
+ .reportNav button{flex:auto}
+}
+@media print{#flow #personalMap a{display:block!important;text-decoration:none}#flow .planYear .speech{break-inside:avoid}}
+@media print{body.mainSite,#flow{background:white!important}.essays:not(:has(.review)){break-inside:avoid}}
+@page mapYear{size:A4 landscape;margin:9mm}
+@media print{
+ #flow>section:has(#personalMap){max-width:none!important}
+ #personalMap{border:0;margin:0;padding:0;page:mapYear;break-before:page}
+ #personalMap>.planGoal,#personalMap>.planWhy,#personalMap>.planTabs,#personalMap>small,#personalMap>h2{display:none}
+ #personalMap .planYear[hidden],#personalMap .planYear{display:block!important;page:mapYear;break-before:page;break-inside:avoid}
+ .planYear>header{font-size:12pt;padding:6px 10px}
+ .planYear>header b:before{content:"안쌤 영재교육 수학 과학 온라인 학력 진단　 /　"}
+ .scrollPlan{overflow:visible}
+ .scrollPlan table{min-width:0;font-size:9pt;line-height:1.15}
+ .scrollPlan td,.scrollPlan th{padding:3px 2px}
+ .scrollPlan img,.scrollPlan .bookPhoto{height:37px;width:28px;filter:none;margin:0 auto 3px}
+ .scrollPlan th[scope=row],.scrollPlan th[rowspan]{position:static;width:59px}
+ .speechList{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px 8px;padding:13px 0 3px}
+ .speechList .speech{font-size:8.6pt;line-height:1.28;padding:5px 9px}
+ .speech span{margin-top:1px}
+ #flow #personalMap .planNote a{display:inline!important;margin-right:6px;font-weight:700}
+ #personalMap .planNote{font-size:8pt;line-height:1.25;margin:2px 0 0}
+ .speechList:has(.speech:nth-child(10)){grid-template-columns:repeat(4,minmax(0,1fr));gap:9px 6px;padding-top:10px}
+ .speechList:has(.speech:nth-child(10)) .speech{font-size:8pt;padding:4px 6px}
+ .planYear:has([data-lane="병행"]) .speech{font-size:8pt}
+ .planYear:has([data-lane="병행"]) img,.planYear:has([data-lane="병행"]) .bookPhoto{width:23px;height:31px}
+}

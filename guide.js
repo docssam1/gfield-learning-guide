@@ -1,18 +1,8 @@
-'use strict';
-const $=s=>document.querySelector(s), root=$('#content'), video=$('video');
-if(matchMedia('(max-width:660px)').matches)video.poster='images/mobile.jpg';
+import {preferences,changePreference,readPreferences,renderRoadmap} from './roadmap.mjs';
+const $=s=>document.querySelector(s),root=$('#content');
+let prefs={},adjusting=false;
+root.addEventListener('change',e=>changePreference(e.target));
 const rows=arr=>arr.map(([name,n,d])=>`<div class="chart"><span>${name}</span><i style="--s:${100*n/d}%"></i><strong>${n} / ${d}</strong></div>`).join('');
-function preview(n){
- const labels=['수학 세부 진단표','과학 세부 진단표','서술형 첨삭 · 6점 / 10점','3년 로드맵 중 첫 두 달'];
- const content=[
- rows([['수와 연산',20,25],['의사소통 능력',20,30]])+'<p>3번과 13번에서 식에 쓴 수가 무엇을 뜻하는지 말해 봅니다.</p>',
- rows([['과학과 사회',21,25],['탐구력',16,20]])+'<p>10번에서 관찰한 변화와 그 이유를 구분해 씁니다.</p>',
- '<b>“해수면이 낮아진다”　−2점</b><p>육지의 빙하가 녹으면 물이 바다로 들어가 해수면이 높아집니다.</p><b>“햇빛을 덜 흡수한다”　−2점</b><p>밝은 얼음이 줄면 드러난 바다가 햇빛을 더 많이 흡수합니다.</p>',
- '<p>최상위S 4-2와 필즈 입문 중, 기적의 계산법 8권을 함께 공부하는 예시입니다. 다음 교재는 진도와 이해도를 확인한 뒤 정합니다.</p>'];
- $('#preview').innerHTML=`${n>1?'<img src="images/'+(n===2?'essay.png':'months.jpg')+'" alt="'+labels[n]+'">':''}<div><h3>${labels[n]}</h3>${content[n]}</div>`;
- document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.tab===n))
-}
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>preview(+b.dataset.tab));preview(0);
 let data,idx=0,age='',guess='',answers=[],g=0,subject='M',marks={M:[],S:[]},mathStep='',deep='';
 const titles={M:'수학',S:'과학'},categories=['기획자형','평화주의자형','아이디어뱅크형','철학자형'],traits=['기획력','사회성','창의성','탐구력'],habits=['순서를 정하고 꼼꼼히 마칩니다','다른 사람과 의논합니다','새로운 방법부터 시도합니다','원리와 이유를 깊이 파고듭니다'];
 const ask=['“어디부터 시작할지 순서를 정해 볼까?”','“각자 생각한 방법을 번갈아 말해 볼까?”','“처음과 다른 방법으로도 풀 수 있을까?”','“그 방법이 되는 이유를 알아볼까?”'];
@@ -47,17 +37,19 @@ function profile(){
 }
 const terms=[['','미선택'],...Array.from({length:12},(_,i)=>[Math.floor(i/2+1)+'-'+(i%2+1),'초등 '+Math.floor(i/2+1)+'-'+(i%2+1)])];
 function choose(){
- show(`<small>시험 후 · 안쌤 수학·과학 통합 진단</small><h2>응시한 학년을 선택하세요</h2><p>시험을 마친 뒤 수학과 과학 답안을 입력하세요. 자동 채점과 서술형 첨삭을 마치면 개인별 진단지가 나옵니다.</p>
+ show(`<small>안쌤 영재교육 수학 과학 온라인 학력 진단</small><h2>응시한 학년을 선택하세요</h2><p>시험을 마친 뒤 수학과 과학 답안을 입력하세요. 자동 채점과 서술형 첨삭을 마치면 개인별 진단지가 나옵니다.</p>
  <div class="tabs">${[1,2,3,4,5,6].map(n=>btn('grade:'+n,'초'+n)).join('')}</div>
- ${g?btn('continue','초'+g+' 입력 이어서 보기','full go'):''}<p>입력값은 이 창에서만 유지됩니다.</p>`)
+ ${g&&prefs.start?btn('continue','초'+g+' 입력 이어서 보기','full go'):''}<p>입력값은 이 창에서만 유지됩니다.</p>`)
 }
 const items=s=>data.assessment[s+g].items;
-function prior(){
+function prior(replan=false){
+ adjusting=replan;
  show(`<small>초${g} · 시험지 확인</small><h2>학습 진도와 시험지</h2>
  ${['M','S'].map(s=>'<p>'+titles[s]+'　'+data.assessment[s+g].version+' · '+items(s).length+'문항</p>').join('')}<p>판과 문항별 배점이 같은 시험지에만 적용할 수 있습니다.</p>
- <label>현재 공부하는 수학 교과<select id="basic">${options(terms,mathStep)}</select></label>
+ <div class="planFields"><label>현재 공부하는 수학 교과<select id="basic">${options(terms,mathStep)}</select></label>
  <label>따로 공부하는 수학 심화<select id="deep">${options(terms,deep)}</select></label>
- ${btn('begin','답안 입력하기','go full')}${btn('back','학년 다시 선택','full')}`)
+ </div>${preferences(g,prefs)}
+ ${btn('begin',adjusting?'수정한 진도로 로드맵 다시 보기':'답안 입력하기','go full')}${adjusting?btn('unchanged','변경 취소','full'):btn('back','학년 다시 선택','full')}`)
 }
 let forms,revision,graded,submission,attempt=0;
 let draft={M:[],S:[]};
@@ -65,6 +57,7 @@ const photos=new Map();
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const spec=(s,i)=>forms[s+g][i];
 function resetExam(){
+ prefs={};adjusting=false;
  ++attempt;
  for(const photo of photos.values())photo.dispose?.();
  photos.clear();draft={M:[],S:[]};graded=null;marks={M:[],S:[]};g=0;subject='M';mathStep=deep='';
@@ -250,6 +243,10 @@ function submitted(s,i){
  return a.blank?'빈칸':q.choices?a.picks.map(n=>q.choices[n-1]).join(', '):q.kind==='essay'?a.text:a.values?.length?q.labels.map((_,k)=>a.values[k]||'—').join(' · '):'';
 }
 function essays(){
+ if(!graded.S.some((r,i)=>spec('S',i).kind==='essay'&&!r.blank)){
+  const empty=graded.S.flatMap((r,i)=>spec('S',i).kind==='essay'?[i+1+'번']:[]);
+  if(empty.length)return `<article class="essays"><h3>과학 서술형 첨삭</h3><p>${empty.join(' · ')}에 입력한 답안이 없어 각 문항을 0점으로 채점했습니다.</p></article>`;
+ }
  const list=graded.S.map((r,i)=>{
   const q=spec('S',i);
   if(q.kind!=='essay')return '';
@@ -290,14 +287,14 @@ function breakdown(s){
 function result(){
  const warnings=['M','S'].flatMap(s=>graded[s].flatMap((r,i)=>r.warning?[titles[s]+' '+(i+1)+'번 · '+esc(r.warning)]:[]));
  const totals=['M','S'].map(s=>graded[s].reduce((t,r)=>t+r.score,0));
- show(`<small>안쌤 영재교육　·　초등 ${g}학년</small><h2>수학·과학 학력 진단지</h2>
+ show(`<small>안쌤 영재교육 수학 과학 온라인 학력 진단　·　초등 ${g}학년</small><h2>수학·과학 학력 진단지</h2>
  <div class="pair report">${['M','S'].map((s,i)=>`<div>${titles[s]}<b>${totals[i]} / 100점</b>${graded[s].filter(r=>r.blank).length}문항 빈칸</div>`).join('')}</div>
  <p>과학 점수에는 서술형 자동 채점이 포함됩니다. 같은 뜻의 다른 표현과 그림은 선생님과 다시 확인하세요.</p>
  ${warnings.map(n=>'<p class="alert">'+n+'</p>').join('')}
- <div class="reportNav">${btn('jump','서술형 첨삭 보기','go')}${btn('print','인쇄 · PDF 저장')}</div>
+ <div class="reportNav">${btn('map','3년 로드맵 · 준비 일정','go')}${btn('jump','서술형 첨삭 보기')}${btn('print','인쇄 · PDF 저장')}</div>
  <p>빈칸은 총점에서 0점으로 처리하고 영역·역량 분석에서 제외합니다. 같은 문항이 여러 역량에 포함될 수 있습니다.</p>
  ${detail('M')}${detail('S')}${essays()}
- ${mathStep||deep?`<div class="call"><b>입력한 진도에 맞춰</b><p>${mathStep?'교과 '+esc(mathStep)+'에서 같은 유형을 다시 풉니다. ':''}${deep?'심화 '+esc(deep)+'에서는 조건을 바꾼 문제로 설명까지 점검합니다.':''}</p></div>`:''}
+ ${renderRoadmap(g,data.assessment,marks,prefs,mathStep,deep)}
  ${btn('continue','답안 수정')} ${btn('print','진단지 인쇄','go')} ${btn('clear','입력 지우기')}`);
  attachInk();
 }
@@ -321,7 +318,17 @@ root.onclick=e=>{
   if(g!==+arg)resetExam();g=+arg;prior()
  }
  if(op==='prior')prior();
- if(op==='begin'){mathStep=$('#basic').value;deep=$('#deep').value;entry()}
+ if(op==='begin'){
+  mathStep=$('#basic').value;deep=$('#deep').value;prefs=readPreferences(root);
+  if(adjusting){adjusting=false;result();$('#personalMap').scrollIntoView()}else entry()
+ }
+ if(op==='map')$('#personalMap').scrollIntoView();
+ if(op==='adjust')prior(true);
+ if(op==='unchanged'){adjusting=false;result();$('#personalMap').scrollIntoView()}
+ if(op==='year'){
+  root.querySelectorAll('.planYear').forEach(el=>el.hidden=el.id!=='year'+arg);
+  root.querySelectorAll('[data-act^="year:"]').forEach(el=>el.setAttribute('aria-pressed',el===b));
+ }
  if(op==='tab'){subject=arg;entry()}
  if(op==='continue')entry();
  if(op==='skip'){
@@ -336,8 +343,12 @@ root.onclick=e=>{
 async function route(){
  const key=location.hash.slice(1),isTest=['traits','exam'].includes(key);
  $('#home').hidden=isTest;$('#flow').hidden=!isTest;
- if(!isTest){if(['math','science','essay','roadmap'].includes(key)){preview(['math','science','essay','roadmap'].indexOf(key));$('#scores').scrollIntoView()}else if(key==='profile'||key==='home'||!key)scrollTo(0,0);return}
- video.pause();root.textContent='불러오는 중…';scrollTo(0,0);
+ if(!isTest){
+  if(['film','faq','scores','math','science','essay','roadmap'].includes(key))location.replace('intro.html#'+key);
+  else scrollTo(0,0);
+  return;
+ }
+ root.textContent='불러오는 중…';scrollTo(0,0);
  try{
   data??=await fetch('metrics.json').then(r=>r.json());
   if(key==='exam'&&!forms){

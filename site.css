@@ -1,0 +1,33 @@
+nav{min-height:72px}
+nav>a:not(.logo){font-size:15px}
+.mainSite{background:#f4f7fd}
+.mainSite nav{width:100%;padding-inline:max(5.5%,(100% - 1050px)/2);background:white}
+.mainSite .hero section{padding:62px 0 110px}
+.mainSite .hero h1{font-size:clamp(46px,5.3vw,76px);line-height:1.14;letter-spacing:-.06em;margin:20px 0 0}
+.mainSite .hero h1 span{display:block;font-size:.5em;letter-spacing:-.04em;color:#dbebff;margin-bottom:7px}
+.mainSite .hero img{bottom:-5%;height:99%;right:7%}
+.mainSite .hero section:after,.mainSite .hero section:before{width:52%;right:-4%;height:47%}
+.mainSite .doors{margin-bottom:60px}
+.mainSite .doors a{display:flex;flex-direction:column;align-items:start;gap:0;transition:transform .16s}
+.mainSite .doors h2{width:100%}
+.mainSite .doors p{margin-bottom:26px;max-width:26em;flex:1}
+.mainSite .doors b{border-bottom:2px solid currentColor;padding-bottom:4px;font-size:15px}
+.mainSite .doors a:hover{transform:translateY(-3px)}
+.cta{background:#1858d2;color:white;padding:10px 19px;border-radius:9px}
+.adLead{background:radial-gradient(ellipse at 100% 110%,#187ed2,transparent 70%),#0c235d;color:white;width:100%;padding:60px max(5.5%,(100% - 1050px)/2)}
+.adLead small{color:#84f3da}.adLead h1{font-size:clamp(29px,5vw,61px);line-height:1.24;margin:18px 0}
+.adLead p{color:#d6e4ff}
+.adEnd{padding-top:0}.adEnd a{margin:5px 20px 5px 0}
+.ad #film{padding:48px 0}
+@media(max-width:760px){
+ nav{min-height:58px}.mainSite .hero section{padding:32px 0 82px}
+ .mainSite .hero h1{font-size:clamp(28px,7.4vw,48px);margin-top:12px}
+ .mainSite .hero h1 span{font-size:.6em}
+ .mainSite .hero img{height:auto;width:39%;right:-4%;bottom:5%}
+ .mainSite .doors p{font-size:14px;margin-bottom:13px}
+ .mainSite .doors b{font-size:14px}.mainSite .doors{margin-bottom:24px}
+ .adLead{padding-block:37px}.adLead p{font-size:15px}.ad #film{padding:28px 0;gap:8px}
+ .ad #film video{background:#112651}.ad .cta{padding:8px 11px}
+ nav>a:not(.logo){font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.mainSite .doors a:hover{transform:none}}
