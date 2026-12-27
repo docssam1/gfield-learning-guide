@@ -1,4 +1,4 @@
-import {report} from './report.mjs?v=8';
+import {report} from './report.mjs?v=9';
 import {avatarPicker,traitFields,traitResult} from './traits.js';
 import {identify} from './identify.js';
 import {familyFAQ} from './family-faq.js';
@@ -96,22 +96,35 @@ function resetExam(){
  for(const photo of photos.values())photo.dispose?.();
  photos.clear();draft={M:[],S:[]};graded=null;marks={M:[],S:[]};g=0;subject='M';mathStep=deep='';
 }
+// The picture-only templates supply no count. These keys enter numbers, not inferred options.
+const paperNumber=q=>q.id.startsWith('M')&&q.labels?.length===1&&q.labels[0].startsWith('보기 번호');
+function paperPicks(value=''){
+ return value.normalize('NFKC').trim().split(/[\s,、]+/).filter(Boolean).map(Number);
+}
+function paperPad(i){
+ return '<div class="bubble paperPad" role="group" aria-label="시험지 번호 빠른 입력">'+
+  Array.from({length:9},(_,n)=>`<button type="button" data-paper="${n+1}" aria-pressed="false" aria-label="${i+1}번 보기 번호 ${n+1}">${n+1}</button>`).join('')+'</div>';
+}
 function answerState(q,a){
  if(a.blank)return '빈칸';
  if(q.choices)return a.picks?.length?'완료':'미입력';
  if(q.kind==='essay')return a.text?.trim()?'완료':'미입력';
  const vs=q.labels.map((l,k)=>a.values?.[k]?.normalize('NFKC').trim()||'');
  if(!vs.some(Boolean))return '미입력';
+ if(paperNumber(q)){
+  const ns=paperPicks(vs[0]);
+  if(!ns.length||ns.some(n=>!Number.isSafeInteger(n)||n<1)||new Set(ns).size!==ns.length)return '형식 확인';
+ }
  if(vs.some((v,k)=>v&&!q.words&&(q.kind==='list'?!/^\d+(?:[\s,、]+\d+)*$/.test(v):
    !/^\d+$/.test(v.replace(/\s/g,''))||(['M2-09','M3-11'].includes(q.id)&&Number(v)>(k%2?59:24)))))return '형식 확인';
  return vs.every(Boolean)?'완료':'일부 입력';
 }
 function answerRow(q,i){
- const a=draft[subject][i],type=q.kind==='essay'?'서술형':q.kind==='many'||q.kind==='list'?'복수 선택':q.kind==='one'?'한 개 선택':'단답형';
+ const a=draft[subject][i],type=q.kind==='essay'?'서술형':q.kind==='many'||q.kind==='list'?'복수 선택':q.kind==='one'||paperNumber(q)?'한 개 선택':'단답형';
  const control=q.choices?'<div class="bubble">'+q.choices.map((label,k)=>`<button type="button" data-pickno="${k+1}" aria-label="${i+1}번 보기 ${esc(label)}" aria-pressed="${!!a.picks?.includes(k+1)}">${esc(label)}</button>`).join('')+'</div>':
  q.kind==='essay'?`<textarea data-writing maxlength="1600" rows="3" aria-label="${i+1}번 서술형 답안" placeholder="시험지에 쓴 답을 그대로 입력하세요.">${esc(a.text)}</textarea>
  <details class="photo" data-photo="${q.id}"><summary>손글씨 사진으로 입력</summary><div></div></details>`:
- '<div class="shorts">'+q.labels.map((l,k)=>`<label>${esc(l)}<input data-field="${k}" autocomplete="off" maxlength="80" aria-label="${i+1}번 ${esc(l)}" value="${esc(a.values?.[k])}" inputmode="${q.words||q.kind==='list'?'text':'numeric'}" placeholder="${q.kind==='list'?'예시　1, 3':q.words?'글자 입력':'숫자 입력'}"></label>`).join('')+'</div>';
+ (paperNumber(q)?paperPad(i):'')+'<div class="shorts">'+q.labels.map((l,k)=>`<label>${esc(l)}<input data-field="${k}" autocomplete="off" maxlength="80" aria-label="${i+1}번 ${esc(l)}" value="${esc(a.values?.[k])}" inputmode="${q.words||q.kind==='list'?'text':'numeric'}" placeholder="${q.kind==='list'?'예시　1, 3':q.words?'글자 입력':'숫자 입력'}"></label>`).join('')+'</div>';
  return `<section class="answer" data-idx="${i}" tabindex="-1"><header><strong>${i+1}번</strong><span>${type} · ${q.max}점</span><em></em><button type="button" data-blank aria-pressed="${!!a.blank}">빈칸</button></header>${control}</section>`;
 }
 function update(row){
@@ -122,6 +135,8 @@ function update(row){
   el.querySelector('em').textContent=flag;
   el.dataset.state=flag;
   el.querySelector('[data-blank]').setAttribute('aria-pressed',!!a.blank);
+  const nums=paperPicks(a.values?.[0]);
+  el.querySelectorAll('[data-paper]').forEach(b=>b.setAttribute('aria-pressed',!a.blank&&nums.includes(+b.dataset.paper)));
   el.querySelectorAll('[data-pickno]').forEach(b=>b.setAttribute('aria-pressed',!a.blank&&!!a.picks?.includes(+b.dataset.pickno)));
  }
  $('#done').textContent=titles[s]+'　'+states.filter(x=>x==='완료').length+'개 입력　·　빈칸 '+states.filter(x=>x==='빈칸').length+'개　·　총 '+states.length+'문항';
@@ -131,7 +146,7 @@ function entry(){
  const s=subject;
  for(const s of ['M','S'])if(!draft[s].length)draft[s]=forms[s+g].map(q=>({id:q.id}));
  show(`<small>초등 ${g}학년　·　${data.assessment[s+g].version}</small><h2>시험지 답안 입력</h2>
- <p>${s==='M'?'푼 답을 번호 순서대로 옮겨 적으세요.':'보기에 표시한 번호를 모두 선택하고 서술형 답안을 입력하세요.'} 풀지 않은 문항은 ‘빈칸’을 누릅니다.</p>
+ <p>${s==='M'?forms[s+g].some(paperNumber)?'그림 문제는 시험지에 있는 보기 번호만 누르거나 직접 입력하세요. 번호판의 숫자는 보기 개수와 다를 수 있습니다.':'푼 답을 번호 순서대로 옮겨 적으세요.':'보기에 표시한 번호를 모두 선택하고 서술형 답안을 입력하세요.'} 풀지 않은 문항은 ‘빈칸’을 누릅니다.</p>
  <div class="stick"><div class="tabs">${['M','S'].map(code=>`<button data-act="tab:${code}" aria-pressed="${code===s}">${titles[code]}</button>`).join('')}</div><p id="done"></p></div>
  <div id="points">${forms[s+g].map(answerRow).join('')}</div>
  ${btn('skip','남은 미입력 문항만 빈칸 처리','full')}<p role="alert" class="alert" id="notice"></p>
@@ -171,6 +186,13 @@ root.oninput=e=>{
 function pick(b){
  const row=b.closest('.answer'),i=+row.dataset.idx,q=spec(subject,i),a=draft[subject][i];
  if(b.hasAttribute('data-blank'))a.blank=!a.blank;
+ else if(b.hasAttribute('data-paper')){
+  const n=+b.dataset.paper,prev=a.blank?[]:paperPicks(a.values?.[0]).filter(k=>Number.isSafeInteger(k)&&k>0);
+  const next=prev.includes(n)?prev.filter(k=>k!==n):q.kind==='list'?[...new Set([...prev,n])].sort((a,b)=>a-b):[n];
+  delete a.blank;
+  a.values=[next.join(', ')];
+  row.querySelector('[data-field]').value=a.values[0];
+ }
  else{
   delete a.blank;const n=+b.dataset.pickno,old=a.picks||[];
   a.picks=old.includes(n)?old.filter(k=>k!==n):q.kind==='one'?[n]:[...old,n].sort((x,y)=>x-y);
@@ -276,7 +298,7 @@ function result(){
 }
 root.onclick=async e=>{
  const b=e.target.closest('button');if(!b||b.closest('.c2m-ocr'))return;
- if(b.matches('[data-pickno],[data-blank]')){pick(b);return}
+ if(b.matches('[data-pickno],[data-paper],[data-blank]')){pick(b);return}
  if(!b.dataset.act)return;
 
  const [op,arg]=b.dataset.act.split(':');

@@ -142,7 +142,7 @@ export function report({g,meta,marks,prefs,basic,deep,graded,spec,submitted,btn}
  `<div class="routeChoices">${Object.entries(routes).map(([key,r])=>`<button type="button" data-act="route:${key}" aria-pressed="${key===route}">${r.title}${key===suggestion.key?' · 추천':''}</button>`).join('')}</div>`+
  box('진단 추천　'+routes[suggestion.key].title,suggestion.why+(route===suggestion.key?'':' 현재는 비교용으로 선택한 과정입니다.'))+routeTable(path)+
  box('다음 과정으로 넘어갈 때',path.gate,'mint')+box('이번 답안으로 해 볼 연습',e((errors(S)[0]||S.find(q=>q.blank)||S.at(-1)).action))+
- '<p class="fine">안쌤 교재와 로드맵을 바탕으로 구성한 상담용 권장안입니다. 학교 수업과 겹치는 범위는 한 번만 공부합니다. 지원 학년과 모집 일정은 지역별 공고를 확인하세요.</p><a class="pathsFile" href="science-paths.pdf" target="_blank" rel="noopener">과학 네 과정 비교표 PDF ↗</a>','path8');
+ '<p class="fine">안쌤 교재와 로드맵을 바탕으로 구성한 상담용 권장안입니다. 학교 수업과 겹치는 범위는 한 번만 공부합니다. 지원 학년과 모집 일정은 지역별 공고를 확인하세요.</p><a class="pathsFile" href="science-paths.pdf" target="_blank" rel="noopener">과학 네 과정 비교표 PDF ↗</a> <a class="pathsFile" href="grade4-science-36.pdf" target="_blank" rel="noopener">초4 월별 3년 예시 PDF ↗</a>','path8');
  const cover=`<div class="rpage cover8"><div class="rhead"><b>안쌤 영재교육</b><span>${info}</span></div><div class="eyebrow">${stamp}　학부모 상담용</div><h1>안쌤 영재교육<br>수학 과학<br><span>온라인 학습 진단</span></h1><img src="images/teacher.png" alt=""><div class="headline8">${label}</div><div class="coverList"><div>01　 수학·과학 한 장 요약과 문항별 분석</div><div>02　 과학 서술형 첨삭과 교정 예시</div><div>03　 과학 과정과 3년 교재 로드맵</div></div><p>${stamp}　—　${date(plan.months.at(-1))}</p></div>`;
  const content=pages.map(({label,heading,sub,body,cl},i)=>{
   const page=(!i?'':'상세 진단　'+String(i).padStart(2,'0')+' / '+String(pages.length-1).padStart(2,'0')+'　　')+label;
