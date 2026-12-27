@@ -1,10 +1,10 @@
 import {avatarPicker,traitFields,traitResult} from './traits.js';
 import {identify} from './identify.js';
 import {familyFAQ} from './family-faq.js';
-import {preferences,changePreference,readPreferences,renderRoadmap} from './roadmap.mjs?v=6';
+import {backgroundFields,studyFields,planFromStudy,renderRoadmap} from './roadmap.mjs?v=7';
 const $=s=>document.querySelector(s),root=$('#content');
 let prefs={},adjusting=false;
-root.addEventListener('change',e=>changePreference(e.target));
+
 const rows=arr=>arr.map(([name,n,d])=>`<div class="chart"><span>${name}</span><i style="--s:${100*n/d}%"></i><strong>${n} / ${d}</strong></div>`).join('');
 let data,idx=0,age='',guess='',answers=[],g=0,subject='M',marks={M:[],S:[]},mathStep='',deep='';
 const titles={M:'수학',S:'과학'},categories=['기획자형','평화주의자형','아이디어뱅크형','철학자형'],traits=['기획력','사회성','창의성','탐구력'],habits=['순서를 정하고 꼼꼼히 마칩니다','다른 사람과 의논합니다','새로운 방법부터 시도합니다','원리와 이유를 깊이 파고듭니다'];
@@ -52,21 +52,37 @@ root.addEventListener('change',e=>{
   profile();root.querySelector('.chart-card').scrollIntoView({block:'center'});
  }
 });
-const terms=[['','미선택'],...Array.from({length:12},(_,i)=>[Math.floor(i/2+1)+'-'+(i%2+1),'초등 '+Math.floor(i/2+1)+'-'+(i%2+1)])];
-function choose(){
- show(`<small>안쌤 영재교육 수학 과학 온라인 학습 진단</small><h2>응시한 학년을 선택하세요</h2><p>시험을 마친 뒤 수학과 과학 답안을 입력하세요. 자동 채점과 서술형 첨삭을 마치면 개인별 진단지가 나옵니다.</p>
- <div class="tabs">${[1,2,3,4,5,6].map(n=>btn('grade:'+n,'초'+n)).join('')}</div>
- ${g&&prefs.start?btn('continue','초'+g+' 입력 이어서 보기','full go'):''}<p>입력값은 이 창에서만 유지됩니다.</p>`)
-}
+let study={},pending={},stage=1;
 const items=s=>data.assessment[s+g].items;
+const meter=(n,label)=>`<div class="intakeHead"><small>${label}</small><span>${n} / 3</span></div><div class="intakeLine" aria-hidden="true"><i style="width:${n*100/3}%"></i></div>`;
+function choose(saved=study){
+ adjusting=false;
+ pending={...saved};
+ show(`<div class="intake">${meter(1,'수학·과학 학습 진단')}<h2>어떤 시험지를 풀었나요?</h2>
+ ${backgroundFields(pending,false)}
+ <div class="gradeLabel">시험지 학년</div>
+ <div class="examGrades">${[1,2,3,4,5,6].map(n=>btn('grade:'+n,'초'+n+'학년')).join('')}</div>
+ ${g&&prefs.start?btn('continue','초'+g+' 답안 입력 이어서 하기','full go'):''}
+ <p class="intakeHint">지역을 고르면 해당 교육청의 영재교육 정보를 함께 안내합니다.</p></div>`);
+}
 function prior(replan=false){
- adjusting=replan;
- show(`<small>초${g} · 시험지 확인</small><h2>학습 진도와 시험지</h2>
- ${['M','S'].map(s=>'<p>'+titles[s]+'　'+data.assessment[s+g].version+' · '+items(s).length+'문항</p>').join('')}<p>판과 문항별 배점이 같은 시험지에만 적용할 수 있습니다.</p>
- <div class="planFields"><label>현재 공부하는 수학 교과<select id="basic">${options(terms,mathStep)}</select></label>
- <label>따로 공부하는 수학 심화<select id="deep">${options(terms,deep)}</select></label>
- </div>${preferences(g,prefs)}
- ${btn('begin',adjusting?'수정한 진도로 로드맵 다시 보기':'답안 입력하기','go full')}${adjusting?btn('unchanged','변경 취소','full'):btn('back','학년 다시 선택','full')}`)
+ adjusting=replan;pending={...study,enrolled:study.enrolled??String(g)};intake(1);
+}
+function intake(n){
+ stage=n;
+ const first=n===1,last=n===3;
+ const title=first?'지역과 학년을 확인해 주세요':last?'연산과 사고력은 어디까지 했나요?':'수학과 과학은 어디까지 마쳤나요?';
+ const note=first?'시험지 학년과 달라도 현재 다니는 학년을 고르세요.':last?'지금 풀고 있는 책은 빼고 골라 주세요.':'모르는 항목은 그대로 두세요. 채점 후 교재와 공부 기간을 추천합니다.';
+ const paper=['M','S'].map(s=>titles[s]+' '+items(s).length+'문항 · '+data.assessment[s+g].version).join('　');
+ show(`<div class="intake">${meter(n,'초'+g+' 시험지 · '+(first?'기본 정보':'학습 진도'))}<h2>${title}</h2>
+ <p class="intakeHint">${note}</p>
+ ${first?backgroundFields(pending,true):studyFields(pending,n,!!prefs.start)}
+ <div class="intakeNav">${first?'':btn('studyBack','이전')}${last?btn('begin',adjusting?'로드맵 다시 보기':'답안 입력하기','go'):btn('studyNext','다음　→','go')}</div>
+ ${adjusting?btn('unchanged','변경 취소','skipStudy'):last?'':btn('begin','바로 답안 입력하기','skipStudy')}
+ ${n===2?`<p class="paperInfo">${paper}<br>시험지의 판과 문항별 배점이 같은지 확인해 주세요.</p>`:''}</div>`);
+}
+function remember(){
+ for(const field of root.querySelectorAll('[data-plan]'))pending[field.dataset.plan]=field.value;
 }
 let forms,revision,graded,submission,attempt=0;
 let draft={M:[],S:[]};
@@ -74,7 +90,7 @@ const photos=new Map();
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const spec=(s,i)=>forms[s+g][i];
 function resetExam(){
- prefs={};adjusting=false;
+ prefs={};study={};pending={};adjusting=false;
  ++attempt;
  for(const photo of photos.values())photo.dispose?.();
  photos.clear();draft={M:[],S:[]};graded=null;marks={M:[],S:[]};g=0;subject='M';mathStep=deep='';
@@ -348,11 +364,17 @@ root.onclick=e=>{
  if(op==='resetP'){Object.assign(prefTrait,{avatar:'boy',level:'',advance:''});age='';guess='';answers=[];idx=0;intro()}
  if(op==='grade'){
   if(g&&g!==+arg&&draft.M.length&&!confirm('학년을 바꾸면 이전 답안이 지워집니다. 계속할까요?'))return;
-  if(g!==+arg)resetExam();g=+arg;prior()
+  remember();const region=pending.region,priorStudy=g===+arg?pending:{};
+  if(g!==+arg)resetExam();
+  g=+arg;pending={...priorStudy,region,enrolled:priorStudy.enrolled??String(g)};intake(2)
  }
  if(op==='prior')prior();
+ if(op==='studyNext'){remember();intake(stage+1)}
+ if(op==='studyBack'){remember();if(stage===2&&!adjusting&&!prefs.start)choose(pending);else intake(stage-1)}
  if(op==='begin'){
-  mathStep=$('#basic').value;deep=$('#deep').value;prefs=readPreferences(root);
+  remember();study={...pending};
+  ({basic:mathStep,deep,prefs}=planFromStudy(g,study));
+  study.start=prefs.start;
   if(adjusting){adjusting=false;result();$('#personalMap').scrollIntoView()}else entry()
  }
  if(op==='map')$('#personalMap').scrollIntoView();

@@ -82,3 +82,22 @@
  .planYear:has([data-lane="병행"]) .speech{font-size:8pt}
  .planYear:has([data-lane="병행"]) img,.planYear:has([data-lane="병행"]) .bookPhoto{width:23px;height:31px}
 }
+/* 짧은 학습 진도 입력 */
+#content .panel:has(.intake){max-width:580px;margin:20px auto;padding:clamp(18px,4vw,38px);box-shadow:0 14px 46px #2147990b}
+.intakeHead,.intakeNav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.intakeHead span{font-weight:700;color:#315caf;font-size:14px;font-variant-numeric:tabular-nums}
+.intakeLine{margin:12px 0 28px;background:#e7efff;border-radius:9px;overflow:hidden}
+.intakeLine i{display:block;height:5px;background:linear-gradient(90deg,#164fe1,#4496ff);border-radius:9px}
+#content .intake h2{font-size:clamp(21px,4.5vw,27px);line-height:1.4;margin:0 0 8px;text-wrap:balance;word-break:keep-all}
+#content .intake .intakeHint,#content .intake .paperInfo{font-size:14px;line-height:1.6;font-weight:500;color:#516481;word-break:keep-all;margin:12px 0}
+#content .intake .paperInfo{font-size:12px;border-top:1px solid #e5ecf8;padding-top:14px;margin:14px 0 0;text-align:center}
+#content .intake label,.gradeLabel{font-size:15px;font-weight:700;margin:22px 0 8px}
+#content .intake select{font-size:16px;background:#f8faff;color:#1c375d;width:100%;min-height:50px;padding:0 12px;margin:7px 0 0}
+.examGrades{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:22px}
+.examGrades button{min-height:54px;padding:8px;font-size:17px;background:#f1f6ff;color:#1649be}
+.examGrades button:hover,.examGrades button:focus-visible{background:#194fc7;color:white}
+.intakeNav{margin-top:30px}
+.intakeNav button{min-height:50px;padding:8px 16px}
+.intakeNav .go{flex:1}
+.intake .skipStudy{display:block;margin:7px auto 0;background:none;color:#335586;font-size:14px;border:0;padding:12px;text-decoration:underline;text-underline-offset:4px}
+.intake summary{font-size:14px;cursor:pointer;color:#315caf}

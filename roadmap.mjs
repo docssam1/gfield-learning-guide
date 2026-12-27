@@ -2,7 +2,7 @@ import {alignBooks,schoolSequence,volumes,calcBooks,recommendPace,scienceYear,ph
 
 const range=n=>Array.from({length:n},(_,i)=>i);
 const offices={서울:'www.sen.go.kr',부산:'www.pen.go.kr',대구:'www.dge.go.kr',인천:'www.ice.go.kr',광주:'www.gen.go.kr',대전:'www.dje.go.kr',울산:'use.go.kr',세종:'www.sje.go.kr',경기:'www.goe.go.kr',강원:'www.gwe.go.kr',충북:'www.cbe.go.kr',충남:'www.cne.go.kr',전북:'www.jbe.go.kr',전남:'www.jne.go.kr',경북:'www.gbe.kr',경남:'www.gne.go.kr',제주:'www.jje.go.kr'};
-const trackList=['1031','필즈'];
+
 const levelBooks=track=>range(8).map(k=>volumes(k,track));
 const allBooks=[...levelBooks('1031'),...levelBooks('필즈').slice(4,7)].flat();
 const gradeName=n=>n===0?'미취학':n>6?'중'+(n-6):'초'+n;
@@ -18,38 +18,38 @@ const calendar=(start,g,t)=>gradeName(gradeAt(start,g,t))+' '+mo(t)+'월';
 const candidates=(start,g)=>range(36).map(i=>start+i).filter(t=>[2,3].includes(gradeAt(start,g,t))&&[2,11].includes(mo(t))&&t>=start+2);
 const list=values=>values.map((v,i)=>[String(i),v]);
 const options=(values,val)=>values.map(([k,v])=>`<option value="${html(k)}"${String(val)===String(k)?' selected':''}>${html(v)}</option>`).join('');
-const examOptions=(start,g)=>[['auto','경시사고력 종료 후 자동 추천'],['off','황소 대비 제외'],...candidates(start,g).map(t=>[t,calendar(start,g,t)+' · '+num(t)+'년'])];
-export function preferences(g,p){
- const start=p.start??current(),grade=Number(p.enrolled??g);
- const select=(k,label,values)=>`<label${k==='scope'&&!['both','high'].includes(p.path)?' hidden':''}>${label}<select data-plan="${k}">${options(values,p[k])}</select></label>`;
- const names=arr=>arr.map(v=>[v,v]);
- return `<div class="planEntry"><h3>3년 로드맵의 시작점</h3>
- <div class="planFields"><input type="hidden" data-plan="start" value="${start}">
- ${select('enrolled',stamp(start)+' 재학 학년',list(['미취학 7세','초1','초2','초3','초4','초5','초6']).map(([k,n])=>[k,n+(+k===g?' · 응시 학년':'')]).sort((a,b)=>Number(+b[0]===g)-Number(+a[0]===g)))}
- ${select('region','거주 시·도 (선택)',[['','미선택 · 준비 시기만 보기'],...names(Object.keys(offices))])}
- ${select('lead','현재 교과 교재',names(['기본+응용','기본+응용 완료','쎈수학']))}
- ${select('depth','병행 중인 심화 교재',names(['최상위S','최상위수학','쎈 C단계']))}
- ${select('calc','연산 진도',[['','교과에 맞춰 추천'],...calcBooks.map((v,i)=>[i+1,v])])}
- ${select('progress','현재 연산 교재 진도',[[0,'시작'],[25,'절반 진행'],[50,'완료']])}
- ${select('volume','지금 푸는 사고력 교재',[['','교과와 답안에 맞춰 추천'],...allBooks.map(v=>[v.id,v.title]),['done','경시사고력 3권 완료']])}
- ${select('elapsed','현재 사고력 교재 진도',[[0,'시작'],[1,'한 달 진행'],['end','현재 권 완료']])}
- ${select('family','입문 이후 교재 계열',[['','현재 교재에 맞춤'],...names(trackList)])}
- ${select('bridge','초급을 마친 뒤',[['normal','중급 → 경시사고력'],['direct','경시사고력 바로 시작'],['parallel','중급과 경시사고력 병행']])}
- ${select('target','생각하는 황소 목표 시기',examOptions(start,grade))}
- ${select('path','과학 학습 목표',[['basic','교과와 실험'],['gift','영재원 대비 추가'],['high','영재학교·과학고 준비 추가'],['both','영재원과 영재학교·과학고 모두']])}
- ${select('science','과학 교과 진도',[['','학년에 맞춰 추천'],...range(8).map(i=>[i+4,'줄기과학 '+termName(i+4)])])}
- ${select('curie','초4 퀴리 10호',[['standard','표준 과정 · 6월'],['later','조정 · 초4 말~초5']])}
- ${select('scope','영재학교·과학고 준비 범위',[['all','초3~6 전체 확인'],['upper','초3·4 완료 · 초5~6부터'],['done','초등 과학 완료 · 중등부터']])}
- ${select('advanced','마친 과학 심화 분야',names(['교과 학습 중','물리','화학','물리·화학']))}
- </div><p class="planHint">2월은 진급 전 학년입니다. 심화 학기를 고르면 교과와 별도로 배치합니다. 지역과 진도는 이 창에서만 사용합니다.</p></div>`;
+const unknown=['','잘 모르겠어요'];
+const completedTerms=range(12).map(i=>[termName(i),'초등 '+termName(i)]);
+const select=(p,k,title,values)=>`<label>${title}<select id="${k}" data-plan="${k}">${options(values,p[k])}</select></label>`;
+export function backgroundFields(p,editGrade){
+ return select(p,'region','거주 지역',[['','지역 선택 안 함'],...Object.keys(offices).map(v=>[v,v])])+
+  (editGrade?select(p,'enrolled','현재 학년',list(['미취학 7세','초1','초2','초3','초4','초5','초6'])):'');
 }
-export function changePreference(el){
- if(el.dataset.plan==='path')el.closest('.planEntry').querySelector('[data-plan=scope]').closest('label').hidden=!['high','both'].includes(el.value);
- if(el.dataset.plan!=='enrolled')return;
- const parent=el.closest('.planEntry');
- parent.querySelector('[data-plan=target]').innerHTML=options(examOptions(+parent.querySelector('[data-plan=start]').value,+el.value),'auto');
+export function studyFields(p,step,editing){
+ if(step===2){
+  const terms=[unknown,['none','아직 시작 전'],...completedTerms];
+  return select(p,'basic','수학 · 기본 교재를 마친 학기',terms)+
+    select(p,'science','과학 · 마지막으로 마친 학기',[unknown,['none','아직 시작 전'],...completedTerms.slice(4)])+
+    (editing?`<details ${p.deep?'open':''}><summary>수학 심화 진도가 따로 있어요</summary>${select(p,'deep','현재 병행하는 심화 학기',[['','병행하지 않음'],...completedTerms])}</details>`:'');
+ }
+ const groups=[...levelBooks('1031'),...levelBooks('필즈').slice(4,7)];
+ const books=groups.map(xs=>`<optgroup label="${html(xs[0].series)}">${options(xs.map(v=>[v.id,v.title]),p.volume)}</optgroup>`).join('');
+ return select(p,'calc','연산 · 마지막으로 마친 교재',[unknown,['none','아직 시작 전'],...calcBooks.map((v,i)=>[i+1,v])])+
+  `<label>사고력 · 마지막으로 마친 교재<select data-plan="volume">${options([unknown,['none','아직 시작 전']],p.volume)}${books}</select></label>`;
 }
-export const readPreferences=root=>Object.fromEntries(Array.from(root.querySelectorAll('[data-plan]'),el=>[el.dataset.plan,el.value]));
+// Only observations enter this function. Recommendations are recomputed after scoring.
+export function planFromStudy(g,study){
+ const {basic='',deep='',region='',enrolled=String(g),start=current(),calc='',volume='',science=''}=study;
+ const term=termCode(basic==='none'?'':basic);
+ const nextScience=science&&science!=='none'?termCode(science)+1:'';
+ return {basic:basic==='none'?'1-1':basic,deep,prefs:{start,enrolled,region,
+  lead:term===null?'기본+응용':'기본+응용 완료',depth:'최상위S',
+  calc:calc==='none'?'1':calc,progress:calc&&calc!=='none'?'50':'0',
+  volume:volume==='none'?'kids-1':volume,elapsed:volume&&volume!=='none'?'end':'0',
+  target:'auto',bridge:'normal',path:'auto',curie:'standard',advanced:'교과 학습 중',
+  science:science==='none'&&+enrolled>=3?4:nextScience,
+  scope:nextScience>=12?'done':nextScience>=8?'upper':'all'}};
+}
 function assess(rows){
  const filled=rows.filter(x=>x.val!=='blank'),review=filled.filter(x=>x.val<x.max),correct=filled.length-review.length;
  return {count:rows.length,filled:filled.length,correct,review,completion:100*filled.length/(rows.length||1),accuracy:100*correct/(filled.length||1),points:filled.reduce((a,b)=>a+b.val,0),possible:filled.reduce((a,b)=>a+b.max,0)};
@@ -272,13 +272,18 @@ export function buildRoadmap(g,meta,marks,p,basic='',deep=''){
  const grades=months.map(t=>gradeAt(start,grade,t));
  const defaultTerm=Math.max(0,(grade-1)*2+Number(grade>0&&(mo(start)<3||mo(start)>=9)));
  const code=termCode(basic)??defaultTerm;
- const perf=performanceOf(g,meta,marks);
+ const perf=performanceOf(g,meta,marks),automatic=p.path==='auto';
+ if(automatic){
+  const strong=perf.concepts.correct>=6&&perf.written.filled===perf.written.count&&perf.written.points>=perf.written.possible*.75;
+  const ahead=(basic&&code>=defaultTerm+2)||(p.science!==''&&+p.science>=Math.max(6,defaultTerm+2));
+  p={...p,path:strong&&ahead?'both':'gift'};
+ }
  const school=schoolPlan(code,p,deep,perf.math,Number(p.calc)||(grade===0?2:code+1));
  const t=thinkingPlan(start,grade,p,school.a,perf.math);
  const sciTerm=p.science===''||p.science==null?null:Number(p.science);
- const sciGrade=sciTerm===null?Math.max(1,grade):Math.floor(sciTerm/2)+1;
+ const sciGrade=sciTerm===null?Math.max(1,grade):Math.min(6,Math.floor(sciTerm/2)+1);
  const sci=grades.map(n=>Math.max(1,Math.min(6,n)));
- const science=scienceYear({grade:sciGrade,sciencePerf:perf,inquiry:{study:sciTerm%2===1?'1학기 완료':'',middle:'중등 과정도 비교'}},{ready:false},sciTerm===null?sci:sci.map(n=>Math.max(n,sciGrade)));
+ const science=scienceYear({grade:sciGrade,sciencePerf:perf,inquiry:{study:sciTerm===12?'두 학기 완료':sciTerm%2===1?'1학기 완료':'',middle:'중등 과정도 비교'}},{ready:false},sciTerm===null?sci:sci.map(n=>Math.max(n,sciGrade)));
  const rows={...school.rows,사고력:t.books.map((book,i)=>{
   if(!['경시 심화 복습','경시 오답 복습'].includes(book)||t.chosen&&months[i]<=t.chosen||t.end!=null&&months[i]<=t.end+1)return book;
   const n=grades[i],m=mo(months[i]);
@@ -290,6 +295,7 @@ export function buildRoadmap(g,meta,marks,p,basic='',deep=''){
  if(t.parallelBooks.some(Boolean))rows['병행']=t.parallelBooks;
  if(t.chosen)rows['파이널']=t.mock;
  scienceLanes(rows,months,grades,school,science,p,sciTerm);
+ if(automatic&&p.path==='both')science.reason='입력한 선행 진도와 과학 개념 '+perf.concepts.correct+'/8문항 정답, 서술형 '+perf.written.points+'/'+perf.written.possible+'점을 기준으로 영재학교·과학고 준비 과정을 비교용으로 덧붙였습니다. '+(sciTerm===null?'교과 과학은 학년에 맞췄습니다.':'교과 과학은 입력한 진도에서 이어갑니다.');
  const region=Object.hasOwn(offices,p.region)?p.region:'';
  const events=opportunities(start,grade,p.advanced,t,region);
  const prep=t.end==null?'36개월 안에 경시사고력 세 권을 마치기 어려워 도전 시기를 정하지 않았습니다.':
@@ -365,8 +371,8 @@ export function renderRoadmap(g,meta,marks,p,basic,deep){
  const {t,perf,school,science}=plan;
  return `<div id="personalMap"><small>안쌤 영재교육　·　학습 설계</small><h2>나의 3년 교재 로드맵</h2>
  <div class="planGoal">${html(plan.goal)}</div>
- <div class="planWhy"><p><b>교과</b> ${html(perf.math.schoolReason.replace(/^교과 /,''))} ${school.course.parallel?'교과와 심화를 따로 진행합니다.':'기본+응용 다음 교재는 '+school.course.second+'입니다.'}</p>
- <p><b>사고력</b> ${html(perf.math.thinkingReason.replace(/^사고력 /,''))} ${p.volume==='done'?'경시사고력은 완료한 것으로 반영했습니다.':'기본 기간은 한 권에 '+t.span+'개월입니다.'}</p>
+ <div class="planWhy"><p><b>교과</b> ${html(perf.math.schoolReason.replace(/^교과 /,''))} ${school.course.parallel?'교과와 심화를 따로 진행합니다.':'기본+응용 다음에는 '+school.course.second+' 교재를 권합니다.'}</p>
+ <p><b>사고력</b> ${html(perf.math.thinkingReason.replace(/^사고력 /,''))} ${p.volume==='done'?'경시사고력은 완료한 것으로 반영했습니다.':'한 권에 '+t.span+'개월을 권합니다.'}</p>
  <p><b>연산</b> ${p.calc?'':'시작 권은 교과에 맞춰 추천했습니다. '}${html(school.a.note.replace(/^연산을 /,''))}</p>
  <p><b>과학</b> ${html(science.reason)}${plan.rows['과학고 준비']?' 과학고 준비 행은 탐구 습관을 쌓는 장기 계획입니다.':''}</p></div>
  <div class="planTabs">${[0,1,2].map(i=>`<button data-act="year:${i}" aria-controls="year${i}" aria-pressed="${!i}">${i+1}년 차</button>`).join('')}<button data-act="adjust">진도 수정</button></div>
