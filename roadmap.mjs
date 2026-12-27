@@ -1,3 +1,4 @@
+import {suggestScience,routes} from './science-paths.mjs?v=8';
 import {alignBooks,schoolSequence,volumes,calcBooks,recommendPace,scienceYear,photo,bookLinks,giftedLinks,sources,gradeTags,story} from './books.mjs';
 
 const range=n=>Array.from({length:n},(_,i)=>i);
@@ -248,19 +249,22 @@ function scienceLanes(rows,months,grades,school,science,p,term){
  science.reason=note+(science.span===3?' 복습 기간에는 앞 단원 개념과 근거 쓰기를 보완합니다.':'');
  if(!high)return;
  const scope=p.scope||'all';
- const duration=scope==='done'?0:scope==='upper'?6:8;
- const anchor=school.a.terms.findIndex(n=>n>=14);
+ const standard=p.route==='standard';
+ const seq=scope==='upper'?['5-1','5-1','5-2','6-1','6-1','6-2']:['3-1','3-2','4-1','4-2','5-1','5-2','6-1','6-2'];
+ const elem=scope==='done'?[]:seq.filter(x=>term===null||termCode(x)>=term);
+ const duration=elem.length;
+ const anchor=school.a.terms.findIndex((n,i)=>p.route==='fast'?n>14||(n===14&&school.a.phases[i]===3&&!school.a.pauses[i]):n>=14);
  const deadline=months.findIndex((m,i)=>grades[i]>6||grades[i]===6&&mo(m)===10);
  const middle2=grades.findIndex(g=>g>=8);
  const late=middle2>=0&&(anchor<0||anchor>middle2);
  const limit=deadline<0?Infinity:deadline+1;
- const base=scope==='done'||grades[0]>=5?0:Math.max(0,Math.min(anchor<0?Infinity:anchor,limit)-duration);
- const start=Math.max(base+duration,scope==='done'?0:late?middle2:anchor<0?Infinity:anchor);
- const middle=late?['생명과학','지구과학','물리학','화학']:['물리학','화학','생명과학','지구과학'];
+ const base=standard?Math.max(0,limit-duration):scope==='done'||grades[0]>=5?0:Math.max(0,Math.min(anchor<0?Infinity:anchor,limit)-duration);
+ const start=standard?Math.max(base+duration,limit):Math.max(base+duration,scope==='done'&&!p.route?0:late?middle2:anchor<0?Infinity:anchor+(p.route==='fast'&&school.a.terms[anchor]===14?1:0));
+ const middle=standard||late?['생명과학','지구과학','물리학','화학']:['물리학','화학','생명과학','지구과학'];
  const track=middle.flatMap(name=>Array(name==='물리학'?4:3).fill('중등 줄기과학 '+name));
- const elem=duration===6?['5-1','5-1','5-2','6-1','6-1','6-2']:['3-1','3-2','4-1','4-2','5-1','5-2','6-1','6-2'];
+
  rows['과학고 준비']=months.map((t,i)=>{
-  if(i<base)return grades[i]<2?'관찰과 질문':grades[i]===2?'비교 실험과 기록':'탐구 설계와 자료 해석';
+  if(i<base)return standard&&grades[i]>=5?'초등 개념과 서술형':grades[i]<2?'관찰과 질문':grades[i]===2?'비교 실험과 기록':'탐구 설계와 자료 해석';
   if(i<base+duration)return '줄기과학 '+elem[i-base];
   if(i<start)return '초등 탐구 복습';
   return track[i-start]||(i-start<19?'하이탑 · 중등 심화':'융합과학 · 탐구 설계');
@@ -273,11 +277,9 @@ export function buildRoadmap(g,meta,marks,p,basic='',deep=''){
  const defaultTerm=Math.max(0,(grade-1)*2+Number(grade>0&&(mo(start)<3||mo(start)>=9)));
  const code=termCode(basic)??defaultTerm;
  const perf=performanceOf(g,meta,marks),automatic=p.path==='auto';
- if(automatic){
-  const strong=perf.concepts.correct>=6&&perf.written.filled===perf.written.count&&perf.written.points>=perf.written.possible*.75;
-  const ahead=(basic&&code>=defaultTerm+2)||(p.science!==''&&+p.science>=Math.max(6,defaultTerm+2));
-  p={...p,path:strong&&ahead?'both':'gift'};
- }
+ const suggestion=suggestScience({...perf,written:{...perf.written,pending:g===6&&marks.S[10]!=='blank'}},code,defaultTerm,p,grade);
+ const route=Object.hasOwn(routes,p.route)?p.route:suggestion.key;
+ if(automatic)p={...p,route,path:({steady:'gift',school:'basic',fast:'both',standard:'high'})[route]};
  const school=schoolPlan(code,p,deep,perf.math,Number(p.calc)||(grade===0?2:code+1));
  const t=thinkingPlan(start,grade,p,school.a,perf.math);
  const sciTerm=p.science===''||p.science==null?null:Number(p.science);
@@ -295,7 +297,31 @@ export function buildRoadmap(g,meta,marks,p,basic='',deep=''){
  if(t.parallelBooks.some(Boolean))rows['병행']=t.parallelBooks;
  if(t.chosen)rows['파이널']=t.mock;
  scienceLanes(rows,months,grades,school,science,p,sciTerm);
- if(automatic&&p.path==='both')science.reason='입력한 선행 진도와 과학 개념 '+perf.concepts.correct+'/8문항 정답, 서술형 '+perf.written.points+'/'+perf.written.possible+'점을 기준으로 영재학교·과학고 준비 과정을 비교용으로 덧붙였습니다. '+(sciTerm===null?'교과 과학은 학년에 맞췄습니다.':'교과 과학은 입력한 진도에서 이어갑니다.');
+ if(automatic){
+  if(route==='steady')grades.forEach((n,i)=>{
+   if(n>6&&sciTerm===null){
+    const m=mo(months[i]);
+    rows['교과 과학'][i]='오투 중'+(n-6)+'-'+(m<3||m>=9?2:1);
+    rows['실험 과학'][i]='탐구 보고서';
+   }
+  });
+  science.reason=routes[route].base+' '+(route===suggestion.key?suggestion.why:'선택한 비교 과정입니다.');
+  if(route==='school'){
+   months.forEach((t,i)=>{
+    const n=grades[i],m=mo(t),sem=m<3||m>=9?2:1;
+    if(sciTerm!==null){
+     const phase=i%6,level=sciTerm+Math.floor(i/6);
+     rows['교과 과학'][i]=level>=18?'중등 교과 복습':level>=12?'오투 '+termName(level):phase<2?'줄기과학 '+termName(level):phase<4?'교과서·실험관찰 '+termName(level):'단원 오답과 복습';
+     rows['실험 과학'][i]=phase<2?'관찰과 예상':phase<4?'실험 보고서':'서술형 다시 쓰기';
+     return;
+    }
+    if(n<3){rows['교과 과학'][i]=n<1?'생활 속 관찰':'초'+n+' 통합교과';rows['실험 과학'][i]='관찰 일지';return}
+    const end=[1,2,7,8].includes(m),intro=[3,4,9,10].includes(m);
+    rows['교과 과학'][i]=n<=6?(intro?'줄기과학 '+n+'-'+sem:end?'단원 오답과 복습':'교과서·실험관찰'):('오투 중'+(n-6)+'-'+sem);
+    rows['실험 과학'][i]=end?'서술형 다시 쓰기':intro?'관찰과 예상':'실험 보고서';
+   });
+  }
+ }
  const region=Object.hasOwn(offices,p.region)?p.region:'';
  const events=opportunities(start,grade,p.advanced,t,region);
  const prep=t.end==null?'36개월 안에 경시사고력 세 권을 마치기 어려워 도전 시기를 정하지 않았습니다.':
@@ -303,12 +329,12 @@ export function buildRoadmap(g,meta,marks,p,basic='',deep=''){
  const final=t.chosen?stamp(t.chosen-2)+'~'+(num(t.chosen-2)===num(t.chosen-1)?mo(t.chosen-1)+'월':stamp(t.chosen-1))+' 파이널 모의고사':'';
  const goal=t.chosen?(t.end===null||t.end>=t.chosen-2?calendar(start,grade,t.chosen)+' 희망 · '+final+' 기간에 경시사고력 병행 필요':prep+' → '+final+' → '+calendar(start,grade,t.chosen)+' 황소 도전'):
   prep+(t.end!=null&&p.target!=='off'&&grade<=3?' · 초2·3 도전 전 두 달을 확보하기 어렵습니다.':'');
- return {rows,months,events,grades,t,goal,school,perf,science,region};
+ return {rows,months,events,grades,t,goal,school,perf,science,region,suggestion,route};
 }
 
 const known=new Map(allBooks.map(v=>[v.title,v.id]));
 const schoolCovers={'기본+응용':'didimdol-combined','쎈수학':'ssen-elementary','쎈 C단계':'ssen-elementary','최상위S':'top-s','최상위수학':'top-elementary','원리해설':'principle','에이급':'aclass'};
-function art(title){
+export function art(title){
  let key=known.get(title),url,atlas;
  const school=title.match(/^(.+) 중?(\d-\d)$/);
  if(school&&schoolCovers[school[1]]){

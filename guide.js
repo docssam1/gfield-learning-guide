@@ -1,7 +1,8 @@
+import {report} from './report.mjs?v=8';
 import {avatarPicker,traitFields,traitResult} from './traits.js';
 import {identify} from './identify.js';
 import {familyFAQ} from './family-faq.js';
-import {backgroundFields,studyFields,planFromStudy,renderRoadmap} from './roadmap.mjs?v=7';
+import {backgroundFields,studyFields,planFromStudy} from './roadmap.mjs?v=8';
 const $=s=>document.querySelector(s),root=$('#content');
 let prefs={},adjusting=false;
 
@@ -252,64 +253,9 @@ async function evaluateAnswers(job){
  }finally{clearTimeout(timer)}
 }
 
-function aggregate(s,col){
- const group=new Map();
- items(s).forEach((q,i)=>{const n=marks[s][i];if(n==='blank')return;for(const l of [q[col]].flat()){if(!group.has(l))group.set(l,[l,0,0]);const a=group.get(l);a[1]+=n;a[2]+=q[0]}});
- return [...group.values()]
-}
-function detail(s){
- const set=items(s),values=marks[s],score=values.reduce((a,v)=>a+(Number(v)||0),0);
- const lost=set.map(([max,area,cap,unit,proc],i)=>({i:i+1,max,unit,proc,area,v:values[i]})).filter(q=>q.v!==q.max);
- const skipped=lost.filter(q=>q.v==='blank'),wrong=lost.filter(q=>q.v!=='blank').sort((a,b)=>b.max-b.v-(a.max-a.v));
- const units=aggregate(s,1),ability=aggregate(s,2),strong=units.filter(x=>x[1]===x[2]);
- let first=wrong[0],hint=s==='M'?'조건을 그림과 식으로 옮긴 뒤, 각 수가 무엇을 뜻하는지 말합니다.':'관찰한 사실과 그 이유를 나누어 쓰고 두 문장을 연결합니다.';
- if(first)hint=({'수와 연산':'어림한 값과 계산 결과를 비교하고 자릿값을 확인합니다.','자료와 가능성':'자료를 두 무리로 나누고 모르는 값을 표에 표시합니다.','도형과 측정':'그림에 길이와 단위를 표시하고 구할 부분을 색으로 구분합니다.','변화와 관계':'처음 세 경우를 직접 적고 변하는 양과 일정한 양을 비교합니다.','생명':'두 생물의 공통점과 다른 점을 표로 정리합니다.','물질':'성질을 비교할 기준을 먼저 정하고 관찰 결과를 한 줄씩 적습니다.','지구와 우주':'시간에 따른 변화를 그림으로 순서대로 나타냅니다.','운동과 에너지':'바꿀 조건 하나를 정하고 나머지 조건이 같은지 확인합니다.'})[first.area]||hint;
- return `<article><h3>${titles[s]}　${score} / 100점</h3><p>${set.length}문항　·　오답과 부분점수 ${wrong.length}개　·　빈칸 ${skipped.length}개</p>
- ${units.length?`<b>내용 영역별 득점</b>${rows(units)}<h3>행동 발달 · 역량별 득점</h3>${rows(ability)}`:'<p>빈칸만 있어 영역별 강점과 약점을 판단할 수 없습니다.</p>'}
- <div class="call">${strong.length?'<b>입력한 답을 모두 맞힌 영역　'+strong.map(x=>x[0]).join(' · ')+'</b>':''}<p>${first?first.i+'번 · '+first.unit+'부터 다시 풉니다. '+hint:skipped.length?'답하지 않은 문항의 조건부터 다시 읽습니다.':'조건을 하나 바꾸고 같은 풀이가 성립하는지 설명합니다.'}</p>
- ${skipped.length?'<p>빈칸　'+skipped.map(q=>q.i+'번').join(' · ')+'</p>':''}</div>
- ${breakdown(s)}</article>`
-}
-function annotate(text,r){
- const bits=[];
- function add(line,cls){
-  const i=line?text.indexOf(line):-1;
-  if(i>=0)bits.push([i,i+line.length,cls]);
- }
- for(const c of r.criteria)if(c.earned)add(c.evidence,'credit');
- for(const c of r.corrections||[])add(c.line,'loss');
- let html='',at=0;
- for(const [i,j,cls] of bits.sort((a,b)=>a[0]-b[0]||b[1]-a[1])){
-  if(i<at)continue;
-  html+=esc(text.slice(at,i))+'<mark class="'+cls+'">'+esc(text.slice(i,j))+'</mark>';at=j;
- }
- return html+esc(text.slice(at));
-}
 function submitted(s,i){
  const q=spec(s,i),a=draft[s][i];
  return a.blank?'빈칸':q.choices?a.picks.map(n=>q.choices[n-1]).join(', '):q.kind==='essay'?a.text:a.values?.length?q.labels.map((_,k)=>a.values[k]||'—').join(' · '):'';
-}
-function essays(){
- if(!graded.S.some((r,i)=>spec('S',i).kind==='essay'&&!r.blank)){
-  const empty=graded.S.flatMap((r,i)=>spec('S',i).kind==='essay'?[i+1+'번']:[]);
-  if(empty.length)return `<article class="essays"><h3>과학 서술형 첨삭</h3><p>${empty.join(' · ')}에 입력한 답안이 없어 각 문항을 0점으로 채점했습니다.</p></article>`;
- }
- const list=graded.S.map((r,i)=>{
-  const q=spec('S',i);
-  if(q.kind!=='essay')return '';
-  if(r.blank)return `<p>${i+1}번　빈칸 · 0 / ${q.max}점</p>`;
-  const text=submitted('S',i).trim();
-  return `<div class="review"><header><strong>${i+1}번　${esc(items('S')[i][3])}</strong><b>${r.score} / ${q.max}점</b></header>
-  <blockquote>${annotate(text,r)}</blockquote><div data-ink="${q.id}"></div>
-  ${r.criteria.map((c,k)=>{
-   const fix=r.corrections?.find(f=>f.index===k);
-   return `<div class="rubric ${c.earned?'yes':'no'}"><strong>${c.earned?'+'+c.earned+'점':c.pending?'확인':'−'+c.max+'점'}</strong><div>${esc(fix?.reason||c.label)}
-   ${c.pending?'<br>세부 기준이 없는 '+c.max+'점은 선생님 확인이 필요합니다.':!c.earned&&!fix?'<br><span>이 내용을 뒷받침하는 표현을 찾지 못했습니다.</span>':''}</div></div>`;
-  }).join('')}</div>`;
- }).join('');
- return `<article class="essays"><h3>과학 서술형 첨삭</h3>
- <p>초록색은 인정된 근거, 빨간 밑줄은 바로잡을 표현입니다. 표시가 없는 내용도 항목별 점수를 확인하세요.</p>
- ${list}</article>`;
 }
 function attachInk(){
  for(const [i,r] of graded.S.entries()){
@@ -319,36 +265,16 @@ function attachInk(){
   const el=root.querySelector('[data-ink="'+q.id+'"]');
   if(photo.transcript.trim()!==submitted('S',i).trim())continue;
   el.append(photo.host);photo.dispose.paint(submitted('S',i).trim(),r.criteria);
+  const canvas=el.querySelector('.oc-frame canvas');
+  if(canvas?.height)el.style.setProperty('--photo-width',Math.min(360,Math.floor(205*canvas.width/canvas.height))+'px');
   if(!photo.host.querySelector('.oc-tools:not([hidden])'))el.hidden=true;
  }
 }
-function breakdown(s){
- return `<details class="breakdown"><summary>문항별 답안과 배점</summary>${items(s).map(([max,area,cap,unit,proc],i)=>{
-  const r=graded[s][i],a=submitted(s,i);
-  return `<div><header><strong>${i+1}번 · ${esc(unit)}</strong><b>${r.score} / ${max}점</b></header>
-  <span>${esc(area)}　·　${esc(proc)}</span>
-  <p>내 답　${esc(r.criteria?'아래 서술형 첨삭 참조':a)}</p>
-  ${(r.notes||[]).map(n=>'<p>'+esc(n)+'</p>').join('')}</div>`;
- }).join('')}</details>`;
-}
 function result(){
- const warnings=['M','S'].flatMap(s=>graded[s].flatMap((r,i)=>r.warning?[titles[s]+' '+(i+1)+'번 · '+esc(r.warning)]:[]));
- const totals=['M','S'].map(s=>graded[s].reduce((t,r)=>t+r.score,0));
- show(`<small>안쌤 영재교육 수학 과학 온라인 학습 진단　·　초등 ${g}학년</small><h2>수학·과학 학습 진단지</h2>
- <div class="pair report">${['M','S'].map((s,i)=>`<div>${titles[s]}<b>${totals[i]} / 100점</b>${graded[s].filter(r=>r.blank).length}문항 빈칸</div>`).join('')}</div>
- <p>과학 점수에는 서술형 자동 채점이 포함됩니다. 같은 뜻의 다른 표현과 그림은 선생님과 다시 확인하세요.</p>
- ${warnings.map(n=>'<p class="alert">'+n+'</p>').join('')}
- <div class="reportNav">${btn('map','3년 로드맵 · 준비 일정','go')}${btn('jump','서술형 첨삭 보기')}${btn('print','인쇄 · PDF 저장')}</div>
- <p>빈칸은 총점에서 0점으로 처리하고 영역·역량 분석에서 제외합니다. 같은 문항이 여러 역량에 포함될 수 있습니다.</p>
- ${detail('M')}${detail('S')}${essays()}
- ${renderRoadmap(g,data.assessment,marks,prefs,mathStep,deep)}
- ${btn('continue','답안 수정')} ${btn('print','진단지 인쇄','go')} ${btn('clear','입력 지우기')}`);
+ show(report({g,meta:data.assessment,marks,prefs,basic:mathStep,deep,graded,spec,submitted,btn}));
  attachInk();
 }
-let opened=[];
-window.addEventListener('beforeprint',()=>{opened=[...root.querySelectorAll('details.breakdown:not([open])')];opened.forEach(el=>el.open=true)});
-window.addEventListener('afterprint',()=>{opened.forEach(el=>el.open=false);opened=[]});
-root.onclick=e=>{
+root.onclick=async e=>{
  const b=e.target.closest('button');if(!b||b.closest('.c2m-ocr'))return;
  if(b.matches('[data-pickno],[data-blank]')){pick(b);return}
  if(!b.dataset.act)return;
@@ -391,9 +317,17 @@ root.onclick=e=>{
  }
  if(op==='back')choose();
  if(op==='finish')finish();
- if(op==='jump')$('.essays').scrollIntoView();
+ if(op==='jump')$('.essay8').scrollIntoView();
+ if(op==='science')$('.path8').scrollIntoView();
+ if(op==='route'){
+  prefs.route=arg;result();$('.path8').scrollIntoView();
+  $('.routeChoices [aria-pressed=true]').focus({preventScroll:true});
+ }
  if(op==='clear'&&confirm('답안과 사진을 모두 지울까요?')){resetExam();choose()}
- if(op==='print')window.print()
+ if(op==='print'){
+  await Promise.all(Array.from(root.querySelectorAll('img'),im=>im.decode().catch(()=>{})));
+  await document.fonts.ready;window.print()
+ }
 };
 async function route(){
  const key=location.hash.slice(1),isTest=['traits','exam'].includes(key);
