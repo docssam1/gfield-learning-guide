@@ -11,16 +11,20 @@ const files=[['profile',2,'학습 성향 분석','부모님의 예상과 차이'
 $('#library').innerHTML=files.map(([id,n,t,s])=>`<article class="item"><a href="#page${n}"><img loading="lazy" src="images/${n}.jpg" alt="${t} 확대"></a><div><small>${s}</small><h3>${t}</h3><a href="#page${n}">크게 보기</a><a href="docs/${id}.pdf${n===8?'#page=5':''}">PDF ↗</a></div></article>`).join('');
 const dialog=$('dialog'),pane=$('.pane');let pg=0;
 function zoom(big){pane.classList.toggle('big',big);$('#zoom').textContent=big?'축소':'확대';pane.scrollTo(0,0)}
+$('#paperZoom').onclick=()=>{location.hash='ink'};
 function view(){
+ const ink=location.hash==='#ink';
+ for(const id of ['#prev','#next'])$(id).style.display=ink?'none':'';
+ if(ink){pg=0;$('#sheet').src='images/essay.png';$('#sheet').alt='과학 10번 첨삭 예시';$('#num').textContent='손글씨 첨삭';if(!dialog.open)dialog.showModal();zoom(false);return}
  pg=Number(location.hash.match(/^#page(\d+)$/)?.[1])||0;
  if(pg<1||pg>12){if(dialog.open)dialog.close();return}
  if(!dialog.open)dialog.showModal();
  $('#sheet').src='images/'+pg+'.jpg';$('#sheet').alt='학부모 가이드 '+pg+'쪽';$('#num').textContent=pg+' / 12';$('#prev').disabled=pg===1;$('#next').disabled=pg===12;zoom(false)
 }
-function step(d){if(pg+d<1||pg+d>12)return;history.replaceState(null,'','#page'+(pg+d));view()}
+function step(d){if(!pg||pg+d<1||pg+d>12)return;history.replaceState(null,'','#page'+(pg+d));view()}
 $('#zoom').onclick=()=>zoom(!pane.classList.contains('big'));$('#sheet').onclick=$('#zoom').onclick;
 $('#next').onclick=()=>step(1);$('#prev').onclick=()=>step(-1);
-$('#close').onclick=()=>dialog.close();dialog.onclose=()=>{if(/^#page/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)};
+$('#close').onclick=()=>dialog.close();dialog.onclose=()=>{if(/^#page|^#ink/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)};
 dialog.onkeydown=e=>{if(!pane.classList.contains('big')){if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)}};
 if(matchMedia('(max-width:660px)').matches)$('video').poster='images/mobile.jpg';
 window.onhashchange=view;view();
