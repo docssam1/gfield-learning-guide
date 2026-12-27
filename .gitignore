@@ -1,0 +1,3 @@
+docs/*.pdf
+images/[0-9]*.jpg
+diagnosis.js
