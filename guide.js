@@ -1,4 +1,7 @@
-import {preferences,changePreference,readPreferences,renderRoadmap} from './roadmap.mjs';
+import {avatarPicker,traitFields,traitResult} from './traits.js';
+import {identify} from './identify.js';
+import {familyFAQ} from './family-faq.js';
+import {preferences,changePreference,readPreferences,renderRoadmap} from './roadmap.mjs?v=6';
 const $=s=>document.querySelector(s),root=$('#content');
 let prefs={},adjusting=false;
 root.addEventListener('change',e=>changePreference(e.target));
@@ -8,36 +11,50 @@ const titles={M:'수학',S:'과학'},categories=['기획자형','평화주의자
 const ask=['“어디부터 시작할지 순서를 정해 볼까?”','“각자 생각한 방법을 번갈아 말해 볼까?”','“처음과 다른 방법으로도 풀 수 있을까?”','“그 방법이 되는 이유를 알아볼까?”'];
 const options=(list,val)=>list.map(([v,t])=>`<option value="${v}" ${String(val)===String(v)?'selected':''}>${t}</option>`).join('');
 const btn=(k,t,cl='')=>`<button type="button" data-act="${k}" class="${cl}">${t}</button>`;
-function show(html){root.innerHTML='<div class="panel">'+html+'</div>';scrollTo(0,0);const h=root.querySelector('h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
+function show(html){root.innerHTML='<div class="panel">'+html+'</div>';scrollTo(0,0);if(location.hash==='#traits'&&!root.querySelector('#screen-result'))root.querySelector('.panel').classList.add('guideShell','lsp','askPaper');const h=root.querySelector('h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
 function intro(){
  show(`<small>보호자용 · 무료</small><h2>학습 성향 분석</h2><p>최근 집이나 학교에서 보인 행동을 떠올리며 열 가지 질문에 답합니다.</p>
  <label>평소 예상한 모습<select id="guess"><option value="">선택하지 않음</option>${options(habits.map((h,i)=>[i,h]),guess)}</select></label>
- <h3>자녀의 나이</h3>${[['young','7~9세'],['middle','10~12세'],['high','13~15세']].map(([k,v])=>btn('age:'+k,v,'full')).join('')}${age&&answers.length?btn('resume',answers.length===10?'분석 결과 다시 보기':'이어서 답하기','full go'):''}`)
+ ${avatarPicker(prefTrait)}${traitFields(prefTrait).replace(/<label>평소.*?<\/label>/,"").replace("검사 전 예상과 수학 진도","수학 진도")}<h3>자녀의 나이</h3>${[['young','7~9세'],['middle','10~12세'],['high','13~15세']].map(([k,v])=>btn('age:'+k,v,'full')).join('')}${age&&answers.length?btn('resume',answers.length===10?'분석 결과 다시 보기':'이어서 답하기','full go'):''}`)
 }
 function question(){
  const [q,...opts]=data.observation[age][idx];
  show(`<small>학습 성향 분석　${idx+1} / 10</small><progress value="${idx+1}" max="10"></progress><h2>${q}</h2>
- ${opts.map(([a],j)=>`<button class="option" data-act="pick:${j}" aria-pressed="${answers[idx]===j}">${a}</button>`).join('')}<br>${btn('prev','← 이전')}`)
+ ${opts.map(([a],j)=>`<button class="option choice" data-act="pick:${j}" aria-pressed="${answers[idx]===j}">${a}</button>`).join('')}<br>${btn('prev','← 이전')}`)
 }
 function profile(){
- let selected=data.observation[age].map((q,j)=>q[answers[j]+1]);
- const raw=traits.map((_,i)=>selected.reduce((s,o)=>s+o[i+1],0)),total=raw.reduce((a,b)=>a+b,0)||1;
- const pct=raw.map(x=>Math.max(5,Math.min(100,Math.round(150*x/total))));
- let sorted=[0,1,2,3].sort((a,b)=>pct[b]-pct[a]),lead=sorted[0],group=sorted.filter(i=>pct[i]===pct[lead]);
- if(group.length===1&&pct[sorted[1]]>=pct[lead]*.7)group.push(sorted[1]);
- const focus=group.find(i=>String(i)!==guess)??lead;
- let index=selected.map(x=>x[focus+1]);index=index.indexOf(Math.max(...index));
- const finding=guess===''?'부모님의 사전 예상은 선택하지 않았습니다.':group.includes(+guess)?(group.length===1?'예상과 같은 모습이 두드러졌습니다.':'예상한 모습과 다른 성향이 함께 나타났습니다.'):'평소 예상과 다른 모습이 두드러졌습니다. 익숙할 때와 새 과제를 만났을 때를 비교해 주세요.';
- show(`<small>보호자 관찰 10문항 · 결과</small><h2>우리 아이의 학습 성향</h2><div class="pair"><div>부모님의 예상<b>${guess===''?'선택 안 함':categories[+guess]}</b></div><div>응답에 나타난 모습<b>${group.map(i=>categories[i]).join(' · ')}</b></div></div><p>${finding}</p>
- ${traits.map((v,i)=>`<div class="chart">${v}<i style="--s:${pct[i]}%"></i><strong>${pct[i]}%</strong></div>`).join('')}
- <p>각 수치는 보호자 응답을 환산한 지표로, 또래 순위나 성취도를 뜻하지 않습니다.</p>
- <div class="call"><b>관찰 ${index+1}번에서 선택한 모습</b><p>${selected[index][0]}</p><b>${ask[focus]}</b></div>
- <h3>이번 주에 실천할 방법</h3>${group.map(i=>'<p>'+['첫 식을 쓴 뒤 지우지 말고, 바꾼 부분에만 표시합니다.','설명하기 전에 자기 답과 단서를 한 줄씩 적습니다.','첫 번째 방법을 그림이나 식으로 남긴 뒤 두 번째 방법을 찾습니다.','궁금한 점을 하나 고르고 작은 수나 실물로 확인합니다.'][i]+'</p>').join('')}
- ${btn('revise','응답 수정')} ${btn('print','결과 인쇄','go')} ${btn('resetP','처음부터')}`)
+ const p={...prefTrait,group:age,picks:answers,prediction:'ABCD'[guess===''?-1:+guess]||''},r=identify.score(age,answers);
+ const labels=['총평','성향 그래프','강점과 성장','학습 전략',...(p.level&&p.advance?['수학']:[]),'예상과 차이','이런 아이들은요?'];
+ const menu=`<div class="lspNav noPaper" role="navigation" aria-label="결과 목차">${labels.map((v,i)=>`<button data-act="part:${i}">${v}</button>`).join('')}<progress max="100" value="0" aria-label="읽은 위치"></progress></div>`;
+ const actions=`<div class="row noPaper">${btn('revise','응답 수정')} ${btn('print','결과 인쇄','go')} ${btn('resetP','처음부터')}</div>`;
+ show(menu+traitResult(p,r,actions)+familyFAQ(r)+avatarPicker(p));
+ const panel=root.querySelector('.panel');
+ panel.classList.add('guideShell','lsp','traitView');
+ panel.querySelector('.report-title-txt').tabIndex=-1;
+ panel.querySelector('.report-title-txt').focus({preventScroll:true});
+ panel.querySelector('[data-guide="printFaq"]').dataset.act='faqPrint';
+ updateScroll();
 }
+const prefTrait={avatar:'boy'};
+const sections=()=>[...root.querySelectorAll('.rpt-section,#familyFAQ')];
+function updateScroll(){
+ const el=root.querySelector('.lspNav');if(!el)return;
+ const current=scrollY<60?0:Math.max(0,sections().findLastIndex(v=>v.getBoundingClientRect().top<innerHeight*.4));
+ el.querySelectorAll('button').forEach((button,i)=>button.setAttribute('aria-current',i===current));
+ el.querySelector('progress').value=Math.min(100,100*scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight));
+}
+window.addEventListener('scroll',updateScroll,{passive:true});
+root.addEventListener('change',e=>{
+ const key=e.target.dataset.trait;
+ if(!key)return;
+ prefTrait[key]=e.target.value;
+ if(key==='avatar'&&root.querySelector('#screen-result')){
+  profile();root.querySelector('.chart-card').scrollIntoView({block:'center'});
+ }
+});
 const terms=[['','미선택'],...Array.from({length:12},(_,i)=>[Math.floor(i/2+1)+'-'+(i%2+1),'초등 '+Math.floor(i/2+1)+'-'+(i%2+1)])];
 function choose(){
- show(`<small>안쌤 영재교육 수학 과학 온라인 학력 진단</small><h2>응시한 학년을 선택하세요</h2><p>시험을 마친 뒤 수학과 과학 답안을 입력하세요. 자동 채점과 서술형 첨삭을 마치면 개인별 진단지가 나옵니다.</p>
+ show(`<small>안쌤 영재교육 수학 과학 온라인 학습 진단</small><h2>응시한 학년을 선택하세요</h2><p>시험을 마친 뒤 수학과 과학 답안을 입력하세요. 자동 채점과 서술형 첨삭을 마치면 개인별 진단지가 나옵니다.</p>
  <div class="tabs">${[1,2,3,4,5,6].map(n=>btn('grade:'+n,'초'+n)).join('')}</div>
  ${g&&prefs.start?btn('continue','초'+g+' 입력 이어서 보기','full go'):''}<p>입력값은 이 창에서만 유지됩니다.</p>`)
 }
@@ -199,9 +216,23 @@ function privacy(){
 async function evaluateAnswers(job){
  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),20000);
  try{
-  const res=await fetch('https://185-238-241-138.nip.io/diagnosis-score',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(job),signal:ctrl.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'});
+  // Preserve the written response. The scorer expects dictionary forms for these inflections.
+  const excerpts=new Map();
+  const payload={...job,S:job.S.map(item=>{
+   if(!item.text||!['S1-09','S1-10'].includes(item.id))return item;
+   const text=item.text.replace(/[^.\n。;]+/g,raw=>{
+    const normal=item.id==='S1-09'?raw.replace(/(중간중간|틈틈이|가끔|분마다)(\s*(?:잠깐|잠시)?\s*)쉰다(?=\s*$)/,'$1$2쉬기'):
+     raw.replace(/(버스|지하철|대중교통)를(\s*탄다)(?=\s*$)/,'$1$2');
+    if(normal!==raw)excerpts.set(item.id+normal.trim(),raw.trim());
+    return normal;
+   });
+   return {...item,text};
+  })};
+  const res=await fetch('https://185-238-241-138.nip.io/diagnosis-score',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:ctrl.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'});
   if(!res.ok)throw Error('grading');
-  return await res.json();
+  const result=await res.json();
+  result.S?.forEach((r,i)=>r.criteria?.forEach(c=>{c.evidence=excerpts.get(job.S[i].id+c.evidence)??c.evidence}));
+  return result;
  }finally{clearTimeout(timer)}
 }
 
@@ -287,7 +318,7 @@ function breakdown(s){
 function result(){
  const warnings=['M','S'].flatMap(s=>graded[s].flatMap((r,i)=>r.warning?[titles[s]+' '+(i+1)+'번 · '+esc(r.warning)]:[]));
  const totals=['M','S'].map(s=>graded[s].reduce((t,r)=>t+r.score,0));
- show(`<small>안쌤 영재교육 수학 과학 온라인 학력 진단　·　초등 ${g}학년</small><h2>수학·과학 학력 진단지</h2>
+ show(`<small>안쌤 영재교육 수학 과학 온라인 학습 진단　·　초등 ${g}학년</small><h2>수학·과학 학습 진단지</h2>
  <div class="pair report">${['M','S'].map((s,i)=>`<div>${titles[s]}<b>${totals[i]} / 100점</b>${graded[s].filter(r=>r.blank).length}문항 빈칸</div>`).join('')}</div>
  <p>과학 점수에는 서술형 자동 채점이 포함됩니다. 같은 뜻의 다른 표현과 그림은 선생님과 다시 확인하세요.</p>
  ${warnings.map(n=>'<p class="alert">'+n+'</p>').join('')}
@@ -307,12 +338,14 @@ root.onclick=e=>{
  if(!b.dataset.act)return;
 
  const [op,arg]=b.dataset.act.split(':');
+ if(op==='part')sections()[+arg]?.scrollIntoView({block:'start',behavior:'smooth'});
+ if(op==='faqPrint'){document.body.classList.add('printFamilyOnly');window.print();document.body.classList.remove('printFamilyOnly')}
  if(op==='age'){guess=$('#guess').value;if(age!==arg)answers=[];age=arg;idx=0;question()}
  if(op==='prev')idx?(idx--,question()):intro();
  if(op==='pick'){answers[idx]=+arg;if(++idx===10)profile();else question()}
  if(op==='resume'){guess=$('#guess').value;if(answers.length===10)profile();else question()}
  if(op==='revise'){idx=0;question()}
- if(op==='resetP'){age='';guess='';answers=[];idx=0;intro()}
+ if(op==='resetP'){Object.assign(prefTrait,{avatar:'boy',level:'',advance:''});age='';guess='';answers=[];idx=0;intro()}
  if(op==='grade'){
   if(g&&g!==+arg&&draft.M.length&&!confirm('학년을 바꾸면 이전 답안이 지워집니다. 계속할까요?'))return;
   if(g!==+arg)resetExam();g=+arg;prior()

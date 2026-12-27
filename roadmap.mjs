@@ -21,7 +21,7 @@ const options=(values,val)=>values.map(([k,v])=>`<option value="${html(k)}"${Str
 const examOptions=(start,g)=>[['auto','경시사고력 종료 후 자동 추천'],['off','황소 대비 제외'],...candidates(start,g).map(t=>[t,calendar(start,g,t)+' · '+num(t)+'년'])];
 export function preferences(g,p){
  const start=p.start??current(),grade=Number(p.enrolled??g);
- const select=(k,label,values)=>`<label>${label}<select data-plan="${k}">${options(values,p[k])}</select></label>`;
+ const select=(k,label,values)=>`<label${k==='scope'&&!['both','high'].includes(p.path)?' hidden':''}>${label}<select data-plan="${k}">${options(values,p[k])}</select></label>`;
  const names=arr=>arr.map(v=>[v,v]);
  return `<div class="planEntry"><h3>3년 로드맵의 시작점</h3>
  <div class="planFields"><input type="hidden" data-plan="start" value="${start}">
@@ -36,11 +36,15 @@ export function preferences(g,p){
  ${select('family','입문 이후 교재 계열',[['','현재 교재에 맞춤'],...names(trackList)])}
  ${select('bridge','초급을 마친 뒤',[['normal','중급 → 경시사고력'],['direct','경시사고력 바로 시작'],['parallel','중급과 경시사고력 병행']])}
  ${select('target','생각하는 황소 목표 시기',examOptions(start,grade))}
+ ${select('path','과학 학습 목표',[['basic','교과와 실험'],['gift','영재원 대비 추가'],['high','영재학교·과학고 준비 추가'],['both','영재원과 영재학교·과학고 모두']])}
  ${select('science','과학 교과 진도',[['','학년에 맞춰 추천'],...range(8).map(i=>[i+4,'줄기과학 '+termName(i+4)])])}
+ ${select('curie','초4 퀴리 10호',[['standard','표준 과정 · 6월'],['later','조정 · 초4 말~초5']])}
+ ${select('scope','영재학교·과학고 준비 범위',[['all','초3~6 전체 확인'],['upper','초3·4 완료 · 초5~6부터'],['done','초등 과학 완료 · 중등부터']])}
  ${select('advanced','마친 과학 심화 분야',names(['교과 학습 중','물리','화학','물리·화학']))}
  </div><p class="planHint">2월은 진급 전 학년입니다. 심화 학기를 고르면 교과와 별도로 배치합니다. 지역과 진도는 이 창에서만 사용합니다.</p></div>`;
 }
 export function changePreference(el){
+ if(el.dataset.plan==='path')el.closest('.planEntry').querySelector('[data-plan=scope]').closest('label').hidden=!['high','both'].includes(el.value);
  if(el.dataset.plan!=='enrolled')return;
  const parent=el.closest('.planEntry');
  parent.querySelector('[data-plan=target]').innerHTML=options(examOptions(+parent.querySelector('[data-plan=start]').value,+el.value),'auto');
@@ -115,6 +119,24 @@ function thinkingPlan(start,g,p,a,advice){
  const forced=months.includes(+target)?+target:null;
  const auto=end==null?null:months.find(t=>t>=end+3);
  const chosen=target==='off'?null:forced??auto;
+ // Keep the selected exam and the two final mock months fixed.
+ const contest=steps.find(s=>s.id==='contest-1');
+ let olympiad=null;
+ if(chosen&&contest&&end!==null&&!(currentBook&&currentBook.id.startsWith('contest'))){
+  let lead=0;
+  while(lead<4&&books[contest.at-lead-1]==='교과 연결 복습')lead++;
+  const room=Math.max(0,chosen-end-3);
+  const duration=Math.min(4,lead+room);
+  const at=contest.at-lead;
+  const extra=duration-lead;
+  const title='3% 올림피아드 1과정'+(duration<4?' · 중요 단원':'');
+  if(duration){
+   books.splice(at,lead,...Array(duration).fill(title));
+   for(const step of steps)if(step.at>=at+lead)step.at+=extra;
+   end+=extra;
+  }
+  olympiad={at:duration?at:Math.max(0,at-1),duration,title};
+ }
  while(books.length<36)books.push('경시 오답 복습');
  books.length=36;
  const parallel=p.bridge==='parallel'&&steps.some(v=>v.id.startsWith('contest'));
@@ -123,6 +145,7 @@ function thinkingPlan(start,g,p,a,advice){
   const at=steps.find(v=>v.id.startsWith('contest')).at;
   for(let k=at;k<36&&books[k].startsWith('경시사고력');k++)parallelBooks[k]=tracks[6][Math.floor((k-at)/span)]?.title||'중급 유형 복습';
  }
+ if(olympiad&&!olympiad.duration)parallelBooks[olympiad.at]=olympiad.title;
  let message='';
  if(chosen){
   const i=chosen-start;
@@ -131,7 +154,7 @@ function thinkingPlan(start,g,p,a,advice){
   message=(overlap?'희망 시기입니다. 경시사고력이 끝나지 않아 병행이 필요합니다. '+(auto?'여유 있게 준비하려면 '+calendar(start,g,auto)+'을 권합니다.':'진도를 먼저 점검하세요.'): '두 달간 시간 배분과 반복 오답을 점검합니다.');
   if(!overlap)for(let j=i;j<36;j++)if(books[j]==='경시 오답 복습')books[j]=j===i?'오답 점검':'경시 심화 복습';
  }
- return {books,mock,parallelBooks,span,end,chosen,message,steps};
+ return {books,mock,olympiad,parallelBooks,span,end,chosen,message,steps};
 }
 
 function opportunities(start,grade,advanced,t,region){
@@ -164,12 +187,85 @@ function opportunities(start,grade,advanced,t,region){
   if(advanced?.includes('물리')&&[2,9].includes(month))add(i,'field','물리대회','심화한 영역의 기출로 준비도를 점검합니다.','physics');
   if(advanced?.includes('화학')&&g>=6&&g<=9&&[2,8].includes(month))add(i,'field','한국중학생화학대회','회차별 응시 자격과 일정을 확인합니다.','chemistry');
  }
+ if(t.olympiad){
+  const {at,duration,title}=t.olympiad;
+  add(at,'contest',title,duration===4?'4개월 동안 수와 연산, 도형, 규칙, 추리 문제를 순서대로 풉니다.':(duration?duration+'개월간 ':'직전 교재와 병행해 ')+'도형 세기와 논리 추리 등 오답과 연결된 단원을 골라 풉니다.',null,at+Math.max(0,duration-1));
+ }
  if(t.end!==null&&t.end>=start)add(t.end-start,'contest','경시사고력 마무리','대수·기하와 조합·문제해결력에서 반복된 오답을 점검합니다.');
  if(t.chosen){
   add(t.chosen-start-2,'contest','파이널 모의고사 · 2개월','첫 달은 실전 시간에 맞춰 풀고, 둘째 달은 오답 유형을 다시 풉니다.',null,t.chosen-start-1);
   add(t.chosen-start,'contest','생각하는 황소 도전',t.message);
  }
  return events.sort((a,b)=>a.index-b.index);
+}
+const labPairs={3:['AR 해부특강','과학 방탈출'],4:['퀴리 4호','퀴리 10호'],5:['아인슈타인 1호','아인슈타인 3호'],6:['아인슈타인 7호','아인슈타인 8호']};
+function labCover(title){
+ for(const [grade,pair] of Object.entries(labPairs)){
+  const second=pair.indexOf(title);
+  if(second<0)continue;
+  const x=second?151:454,y=second?662:268;
+  return `<span class="bookPhoto" aria-hidden="true" style="background:url('covers/standard-${grade}.png') ${100*x/894}% ${100*y/855}% / ${108000/186}% ${111500/260}% no-repeat"></span>`;
+ }
+ return '';
+}
+function scienceLanes(rows,months,grades,school,science,p,term){
+ const gifted=['gift','both'].includes(p.path), high=['high','both'].includes(p.path);
+ const basic=[],labs=[],extra=[];
+ // January–February are preparation for the coming curriculum. Eligibility still changes in March.
+ const shift=term===null?0:Math.floor(term/2)+1-(grades[0]+Number(mo(months[0])<3));
+ const later=p.curie==='later';
+ let deferred=later&&grades[0]===4&&mo(months[0])>=7&&term===null;
+ months.forEach((t,i)=>{
+  let m=mo(t),n=grades[i]+Number(m<3)+shift;
+  if(term!==null){
+   const phase=i+(term%2===1?3:0);
+   n=Math.floor(term/2)+1+Math.floor(phase/12);m=phase%12+1;
+  }
+  let text='',lab='',book='';
+  if(n<3){
+   text=n===0?'생활 속 관찰':n===1?'초1 통합 · 계절과 생활':'초2 통합 · 생물과 환경';
+   lab=['키즈올 사이언스','샤를','에디슨'][n];
+   if(n>0)book='과학 100제 '+n;
+  }else if(n<=6){
+   if(m<3||m===4||m===5)text='줄기과학 '+n+'-'+(m<3?1:2);
+   if(m===3||m===6){
+    lab=labPairs[n][m===3?0:1];
+    if(later&&lab==='퀴리 10호'){deferred=true;lab='탐구 기록 정리'}
+   }
+   if(m>=7&&m<=9)book='과학 100제 '+n;
+   if(m===10||m===11)book='맛있는 영재과학 '+n;
+   if(m===12)text=science.span===3?'개념 보완':'연간 복습';
+   if(!gifted&&book)text=m<=9?'탐구 자료 읽기':'단원 응용';
+  }else{
+   text=n<=9?'중등 과학 '+(n-6)+'-'+(m<7?'1':'2'):'과학 진도 확인';lab='탐구 설계';
+  }
+  if(later&&deferred&&!lab&&((grades[i]===4&&[12,1,2].includes(mo(t)))||grades[i]===5)){lab='퀴리 10호';deferred=false}
+  basic.push(text);labs.push(lab);extra.push(book);
+ });
+ rows['교과 과학']=basic;rows['실험 과학']=labs;
+ if(gifted)rows['영재원 대비']=extra;
+ const note=term!==null?'입력한 과학 학기부터 교재 순서를 맞췄습니다.':'1~2월에는 새 학년 교재를 미리 시작합니다. 지원 학년은 3월에 바뀝니다.';
+ science.reason=note+(science.span===3?' 복습 기간에는 앞 단원 개념과 근거 쓰기를 보완합니다.':'');
+ if(!high)return;
+ const scope=p.scope||'all';
+ const duration=scope==='done'?0:scope==='upper'?6:8;
+ const anchor=school.a.terms.findIndex(n=>n>=14);
+ const deadline=months.findIndex((m,i)=>grades[i]>6||grades[i]===6&&mo(m)===10);
+ const middle2=grades.findIndex(g=>g>=8);
+ const late=middle2>=0&&(anchor<0||anchor>middle2);
+ const limit=deadline<0?Infinity:deadline+1;
+ const base=scope==='done'||grades[0]>=5?0:Math.max(0,Math.min(anchor<0?Infinity:anchor,limit)-duration);
+ const start=Math.max(base+duration,scope==='done'?0:late?middle2:anchor<0?Infinity:anchor);
+ const middle=late?['생명과학','지구과학','물리학','화학']:['물리학','화학','생명과학','지구과학'];
+ const track=middle.flatMap(name=>Array(name==='물리학'?4:3).fill('중등 줄기과학 '+name));
+ const elem=duration===6?['5-1','5-1','5-2','6-1','6-1','6-2']:['3-1','3-2','4-1','4-2','5-1','5-2','6-1','6-2'];
+ rows['과학고 준비']=months.map((t,i)=>{
+  if(i<base)return grades[i]<2?'관찰과 질문':grades[i]===2?'비교 실험과 기록':'탐구 설계와 자료 해석';
+  if(i<base+duration)return '줄기과학 '+elem[i-base];
+  if(i<start)return '초등 탐구 복습';
+  return track[i-start]||(i-start<19?'하이탑 · 중등 심화':'융합과학 · 탐구 설계');
+ });
+ science.reason+=' 영재학교·과학고 행은 별도 경로입니다. 같은 범위는 한 번만 공부합니다.';
 }
 export function buildRoadmap(g,meta,marks,p,basic='',deep=''){
  const start=+p.start,grade=Number(p.enrolled??g),months=range(36).map(i=>start+i);
@@ -193,8 +289,7 @@ export function buildRoadmap(g,meta,marks,p,basic='',deep=''){
  })};
  if(t.parallelBooks.some(Boolean))rows['병행']=t.parallelBooks;
  if(t.chosen)rows['파이널']=t.mock;
- rows.과학=science.books.map((title,i)=>!grades[i]&&sciTerm===null?'키즈올 사이언스':title);
- rows.실험=science.labsByGrade.map((title,i)=>!grades[i]&&sciTerm===null?'관찰 놀이':title);
+ scienceLanes(rows,months,grades,school,science,p,sciTerm);
  const region=Object.hasOwn(offices,p.region)?p.region:'';
  const events=opportunities(start,grade,p.advanced,t,region);
  const prep=t.end==null?'36개월 안에 경시사고력 세 권을 마치기 어려워 도전 시기를 정하지 않았습니다.':
@@ -217,6 +312,7 @@ function art(title){
  const calc=title.match(/^계산법 (\d+)권$/),middle=title.match(/^중학(연산|도형) (\d)(A|B|권)$/);
  if(calc)key='calc-'+calc[1];
  if(middle)key='mc-'+((Number(middle[2])-1)*3+['','A','B','권'].indexOf(middle[3]));
+ if(title.startsWith('중등 줄기과학 '))atlas=({'물리학':'phys','화학':'chem','생명과학':'life','지구과학':'earth'})[title.split(' ').at(-1)];
  if(title.startsWith('수학 100제 ')){key='m'+title.at(-1);url=giftedLinks(+title.at(-1))[0]?.url}
  if(title.startsWith('맛있는 영재수학 ')){key='t'+title.at(-1);url=bookLinks(title,+title.at(-1))[0]?.url}
  const stem=title.match(/^줄기과학 (\d)-(\d)$/);
@@ -232,7 +328,7 @@ function art(title){
   const opt=title.startsWith('1031 입문')?links.find(x=>x.title.endsWith(title)):title.startsWith('초등팩토')?links.at(-1):links[0];
   url=opt?.url;
  }
- const picture=atlas?photo(atlas,html(title)):key?`<img src="covers/${key}.jpg" alt="" width="38" height="51">`:'';
+ const picture=labCover(title)|| (title.startsWith('3% 올림피아드')?'<img src="covers/olympiad1.png" alt="" width="38" height="51">':atlas?photo(atlas,html(title)):key?`<img src="covers/${key}.jpg" alt="" width="38" height="51">`:'');
  const txt=picture+'<span>'+html(title)+(url?' ↗':'')+'</span>';
  return url?`<a href="${html(url)}" target="_blank" rel="noopener noreferrer" title="관련 강의 보기">${txt}</a>`:txt;
 }
@@ -249,7 +345,7 @@ function sheet(plan,idx){
  const calendarRow=merge(plan.grades.slice(from,end),(v,i,n)=>`<th colspan="${n}">${gradeName(v)}${n>3?' · '+schoolYear(months[i])+'학년도':''}</th>`);
  const table=Object.entries(plan.rows).map(([name,v])=>{
   const cells=v.slice(from,end);if(!cells.some(Boolean))return '';
-  return `<tr data-lane="${name}"><th scope="row">${name}</th>${merge(cells,(text,i,n)=>`<td colspan="${n}" class="${text?'':'empty'}" title="${mo(months[i])}월 · ${n}개월">${text?art(text):''}</td>`)}</tr>`;
+  return `<tr data-lane="${name}"><th scope="row">${name==='과학고 준비'?'영재학교<br>과학고 준비':name.replace(' ','<br>')}</th>${merge(cells,(text,i,n)=>`<td colspan="${n}" class="${text?'':'empty'}" title="${mo(months[i])}월 · ${n}개월">${text?art(text):''}</td>`)}</tr>`;
  }).join('');
  const events=plan.events.filter(e=>e.index>=from&&e.index<end);
  const notices=events.map(e=>{
@@ -272,7 +368,7 @@ export function renderRoadmap(g,meta,marks,p,basic,deep){
  <div class="planWhy"><p><b>교과</b> ${html(perf.math.schoolReason.replace(/^교과 /,''))} ${school.course.parallel?'교과와 심화를 따로 진행합니다.':'기본+응용 다음 교재는 '+school.course.second+'입니다.'}</p>
  <p><b>사고력</b> ${html(perf.math.thinkingReason.replace(/^사고력 /,''))} ${p.volume==='done'?'경시사고력은 완료한 것으로 반영했습니다.':'기본 기간은 한 권에 '+t.span+'개월입니다.'}</p>
  <p><b>연산</b> ${p.calc?'':'시작 권은 교과에 맞춰 추천했습니다. '}${html(school.a.note.replace(/^연산을 /,''))}</p>
- <p><b>과학</b> ${html(science.reason)}</p></div>
+ <p><b>과학</b> ${html(science.reason)}${plan.rows['과학고 준비']?' 과학고 준비 행은 탐구 습관을 쌓는 장기 계획입니다.':''}</p></div>
  <div class="planTabs">${[0,1,2].map(i=>`<button data-act="year:${i}" aria-controls="year${i}" aria-pressed="${!i}">${i+1}년 차</button>`).join('')}<button data-act="adjust">진도 수정</button></div>
  ${[0,1,2].map(i=>sheet(plan,i)).join('')}</div>`;
 }

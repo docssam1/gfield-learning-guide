@@ -1,0 +1,50 @@
+#content .guideShell{margin:auto}
+#content .traitView{padding:0;border:0;box-shadow:none;background:none;overflow:visible}
+#content .lspNav{overflow-x:auto;max-width:100%;top:5px}
+#content .lspNav button{min-width:max-content;margin:0}
+#content .lspPicker label{display:flex;align-items:center;gap:6px;margin:4px;font-size:14px}
+#content .lspPicker input{width:auto;accent-color:#194bb7}
+#content .traitView :is(.rpt-section,#familyFAQ){scroll-margin-top:76px}
+#content #screen-result p,#content #familyFAQ p{font-size:inherit}
+#content #screen-result .row{margin:20px 0 0;display:flex;gap:6px;flex-wrap:wrap}
+#content #familyFAQ{padding:0;width:100%}
+#content #familyFAQ footer{margin:0;max-width:none}
+#content .traitView .lspPicker{background:white;border-radius:14px;padding:10px 14px}
+#content #screen-result .rpt-section-title{word-break:keep-all}
+@media screen{
+ body:has(#flow:not([hidden]) .lsp){background:linear-gradient(168deg,#0D1250,#1A237E 46%,#1D5FC4) fixed}
+ body:has(#flow:not([hidden]) .lsp)>footer,#flow:has(.lsp) section>a{color:white}
+ #flow:has(.lsp)>section{max-width:680px}
+ #content .lsp.askPaper{border-radius:24px;box-shadow:0 30px 70px #04082866}
+}
+@media print{
+ body:has(#screen-result) .noPaper,body.printFamilyOnly #screen-result{display:none!important}
+ #content .traitView{max-width:100%;margin:0}
+ #content #screen-result{color:#101d46;box-shadow:none}
+ #content #screen-result ul{margin-block:3px}
+ #content #screen-result .rpt-section-head{margin-bottom:4px}
+ #content #screen-result p{margin:0}
+ #content #familyFAQ p{margin:5px 0}
+}
+@media screen{
+ #flow:not([hidden]):has(.lsp){background:linear-gradient(165deg,#0b1747,#244cb1) fixed}
+ #content .lspNav{flex-wrap:nowrap}
+ #content .lspNav button{min-height:33px}
+ #content .lspNav progress{left:0;width:100%}
+ #content .traitView :is(.rpt-section,#familyFAQ){scroll-margin-top:72px}
+ #content #screen-result .chart-char-row{gap:12px}
+ #content .traitView #familyFAQ footer{padding:18px}
+}
+@media print{
+ #flow #content .traitView>div#screen-result{padding:0;line-height:1.35}
+ #content #screen-result .rpt-section{margin-top:8px}
+ #content #screen-result .traitFoot{font-size:10px;margin-top:7px}
+ #content #screen-result .lens>div{min-height:0}
+ #content #screen-result .chart-wrap svg{height:143px}
+ #flow #content #familyFAQ{margin:0}
+ #flow #content #familyFAQ article{padding:10px 0}
+ #flow #content #familyFAQ h3{font-size:17px;margin:3px 0}
+ #flow #content #familyFAQ p{font-size:14px;line-height:1.42;margin:4px 0}
+ #flow #content #familyFAQ blockquote{margin:5px 0 0;padding:7px 12px;font-size:13px}
+ #flow #content #familyFAQ footer{display:flex!important;font-size:12px;padding:14px 0}
+}

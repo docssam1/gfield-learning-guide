@@ -1,0 +1,285 @@
+/* 결과 보고서 - 화이트 카드 */
+#screen-result.responsePaper {
+    background:#FFFFFF; border-radius:24px; padding:18px 18px 22px;
+    box-shadow:0 30px 70px rgba(4,8,40,0.5);
+  }
+
+  /* 보고서 헤더 */
+  .report-header {
+    background:linear-gradient(135deg,#141B5D 0%,#1E63C8 100%);
+    border-radius:18px; overflow:visible; margin-bottom:0; position:relative;
+  }
+  .report-header-inner { display:flex; align-items:flex-start; }
+  .report-header-text { flex:1; padding:20px 14px 16px 20px; min-width:0; }
+  .report-date-str {
+    font-size:10.5px; letter-spacing:1.2px;
+    color:rgba(235,240,255,0.6); font-weight:600; margin-bottom:7px;
+  }
+  .report-title-txt {
+    font-size:19px; font-weight:800; color:#fff;
+    letter-spacing:-0.4px; line-height:1.35;
+  }
+  .report-subtitle-txt { font-size:12.5px; color:rgba(235,240,255,0.78); margin-top:3px; }
+  .report-badge-txt {
+    display:inline-block; margin-top:10px;
+    background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.3);
+    border-radius:999px; padding:4px 11px; font-size:11px; font-weight:600; color:#EAF3FF;
+  }
+  /* 캐릭터: 헤더 아래로 돌출 */
+  .report-char-area {
+    display:flex; align-items:flex-end; justify-content:center;
+    padding: 0 12px 0 0; margin-top: 8px;
+  }
+  #char-img {
+    width:150px; height:150px; object-fit:contain; display:block;
+    filter:drop-shadow(0 8px 24px rgba(0,0,0,0.35));
+    margin-bottom:-30px; /* 헤더 아래로 돌출 */
+  }
+
+  .score-chips {
+    display:grid; grid-template-columns:repeat(4,1fr);
+    gap:6px; padding:0 20px 18px; margin-top:14px;
+  }
+  .score-chip {
+    background:rgba(255,255,255,0.12); border-radius:10px;
+    padding:8px 4px; text-align:center;
+  }
+  .score-chip-label { display:block; font-size:10px; color:rgba(235,240,255,0.7); margin-bottom:2px; }
+  .score-chip-val { display:block; font-size:16px; font-weight:800; color:#fff; }
+
+  /* 보고서 섹션 */
+  .rpt-section { margin-top:18px; }
+  .rpt-section-head {
+    display:flex; align-items:baseline; gap:8px; margin-bottom:8px;
+  }
+  .rpt-section-num {
+    font-size:10px; font-weight:700; color:#2196F3;
+    background:#EBF5FF; border-radius:5px;
+    padding:2px 6px; letter-spacing:0.5px;
+  }
+  .rpt-section-title {
+    font-size:15px; font-weight:800; color:#141B5D; letter-spacing:-0.2px;
+  }
+  .rpt-body { font-size:13.5px; color:#3A4260; line-height:1.75; }
+
+  /* 강점/약점 그리드 */
+  .trait-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:4px; }
+  .trait-card { border-radius:12px; padding:13px 14px; }
+  .trait-strength { background:#F0FBF0; border-left:3px solid #43A047; }
+  .trait-weakness { background:#FFF8F0; border-left:3px solid #FB8C00; }
+  .trait-head { font-size:11.5px; font-weight:700; margin-bottom:7px; }
+  .trait-strength .trait-head { color:#2E7D32; }
+  .trait-weakness .trait-head { color:#E65100; }
+  .trait-list { margin:0; padding-left:14px; font-size:12px; line-height:2; color:#444; }
+
+  /* 학습 전략 카드 */
+  .study-card {
+    background:#EBF5FF; border-left:3px solid #2196F3;
+    border-radius:12px; padding:13px 14px; margin-top:10px;
+  }
+  .study-card-title { font-size:12px; font-weight:700; color:#1565C0; margin-bottom:6px; }
+  .study-list { margin:0; padding-left:14px; font-size:12px; line-height:2; color:#2A3560; }
+  .parent-card {
+    background:#F5F0FB; border-left:3px solid #8E24AA;
+    border-radius:12px; padding:13px 14px; margin-top:10px;
+  }
+  .parent-card-title { font-size:12px; font-weight:700; color:#6A1B9A; margin-bottom:6px; }
+  .parent-card-body { font-size:12.5px; color:#3A3060; line-height:1.75; }
+
+  /* 수학 솔루션 */
+  .math-badge {
+    display:inline-block; background:#EBF5FF; color:#1565C0;
+    border-radius:20px; padding:3px 10px; font-size:11.5px;
+    font-weight:700; margin-bottom:10px;
+  }
+  .math-action-card {
+    background:#F7FAFF; border:1px solid #D6E8FF;
+    border-radius:12px; padding:13px 14px; margin-top:10px;
+  }
+  .math-action-title { font-size:12px; font-weight:700; color:#1565C0; margin-bottom:6px; }
+
+  /* 예측 vs 실제 */
+  .compare-box {
+    background:#F8F9FC; border-radius:12px; padding:13px 14px;
+    font-size:13px; color:#3A4260; line-height:1.75;
+  }
+
+  /* 레이더 차트 */
+  /* 차트 카드 - 네이비 배경 */
+  .chart-card {
+    background: linear-gradient(145deg, #0D1250 0%, #1A237E 60%, #1565C0 100%);
+    border-radius: 16px; padding: 16px 14px 12px;
+    box-shadow: 0 8px 32px rgba(13,18,80,0.4);
+  }
+  .chart-char-row {
+    display:flex; align-items:center; gap:6px;
+  }
+  .chart-wrap {
+    flex:1; min-width:0; position:relative;
+  }
+  .chart-char-right {
+    width:130px; min-width:130px; display:flex; align-items:center;
+    justify-content:center;
+  }
+  .chart-legend {
+    display:grid; grid-template-columns:1fr 1fr; gap:3px;
+    margin-top:10px; font-size:10.5px; color:rgba(235,240,255,0.7);
+  }
+  .chart-legend span::before { content:'● '; color:#64B5F6; }
+  .chart-legend strong { color:rgba(235,240,255,0.9); }
+#screen-result.responsePaper{max-width:680px;margin:12px auto 24px;box-shadow:0 12px 36px #10194f12}
+#screen-result h1{margin:0;font-size:21px}.srTrait{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+#screen-result .chart-wrap svg{display:block;width:100%;max-height:225px}
+#char-img-chart{width:100%;max-width:140px;height:auto;filter:drop-shadow(0 4px 8px #11174155)}
+.traitPrefs{display:grid;gap:7px;margin:20px 0;padding:15px;background:#f2f6ff;border-radius:12px}
+.traitPrefs label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.traitPrefs select{max-width:53%;padding:6px}.traitFoot{font-size:12px;color:#485f7b}
+@media screen and (max-width:540px){
+ #screen-result .chart-char-right{min-width:0;width:28%}
+ #screen-result .chart-card{padding:9px}
+ #screen-result .trait-grid{grid-template-columns:1fr}
+ #screen-result .score-chips{padding:0 9px 13px;gap:3px}
+ #screen-result .report-header-text{padding:15px 12px 0}
+ #screen-result .score-chip-val{font-size:14px}
+}
+@media print{
+ .guideHead{display:none!important}.guideShell{width:100%;padding:0}
+ #screen-result.responsePaper{padding:0;margin:0;max-width:none;border:none;box-shadow:none}
+ #screen-result .report-header-text{padding:12px 16px}
+ #screen-result .report-header-inner{float:left;width:51%}
+ #screen-result .report-header{display:flow-root}
+ #screen-result .score-chips{padding:0 12px 0 0;margin:24px 0 0}
+ #screen-result .rpt-section{margin-top:10px}
+ #screen-result .rpt-section-head{margin-bottom:4px}
+ #screen-result .rpt-body,#screen-result .compare-box,#screen-result .parent-card-body{font-size:12px;line-height:1.45}
+ #screen-result .study-list,#screen-result .trait-list{font-size:11.5px;line-height:1.45}
+ #screen-result .chart-card{padding:6px 18px;box-shadow:none;display:grid;grid-template-columns:2fr 1fr;align-items:center}
+ #screen-result .chart-wrap svg{height:155px}
+ #screen-result .chart-legend{grid-template-columns:1fr;font-size:12px}
+ #screen-result .study-list{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}
+ #screen-result :is(.study-card,.parent-card,.trait-card,.math-action-card,.compare-box){padding:7px 13px;margin-top:4px}
+ #screen-result .trait-head,#screen-result .study-card-title,#screen-result .math-action-title,#screen-result .parent-card-title{margin-bottom:2px}
+ #screen-result .math-badge{margin:0 0 4px}
+ #screen-result .traitFoot{margin:6px 0;font-size:11px}
+}
+@media print{
+ #char-img-chart{filter:none;max-height:120px;object-fit:contain}
+ #screen-result .chart-wrap svg{height:130px}
+ #screen-result .rpt-section{margin-top:7px}
+ #screen-result .report-header-text{padding:8px 13px}
+ #screen-result .report-badge-txt{margin-top:3px}
+ #screen-result .traitIcon{display:none}
+}
+
+
+.lspArt{display:flex;width:100%;align-items:end;justify-content:center;gap:5px}
+.lspArt>div{width:100%;min-width:0;text-align:center}
+.lspArt>div:nth-child(2){width:84%}
+.lspCrop{background:white;aspect-ratio:4/5;display:block;position:relative;overflow:hidden;border-radius:14px}
+.lspCrop img{position:absolute;display:block;width:500%!important;height:200%!important;max-width:none!important;max-height:none!important;object-fit:fill!important;filter:none!important;margin:0!important}
+#screen-result .lspArt small{color:#eff5ff;font-size:11px;display:block;margin-top:5px}
+#screen-result .chart-char-right:has(.lspArt>div+div){width:38%;min-width:0}
+.lspPicker{margin:15px auto;max-width:680px;background:#edf3ff;color:#141b5d;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 15px;border-radius:13px;font-size:14px}
+.lspPicker b{margin-right:auto}.lspPicker label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.lspPicker input{accent-color:#1c5fcc;width:auto}
+@media screen{
+ body:has(.guideShell.lsp){background:linear-gradient(168deg,#0D1250 0%,#1A237E 46%,#1D5FC4 100%) fixed;min-height:100vh}
+ body:has(.lsp) .guideHead{background:transparent;border:none;box-shadow:none;position:static}
+ body:has(.lsp) .guideHead button{background:transparent;color:#fff;border:0}
+ body:has(.lsp) .guideHead .shell,.guideShell.lsp{max-width:680px}
+ .guideShell.lsp{padding-top:5px;color:#141b5d}
+ .lsp .askPaper,.lsp #screen-result.responsePaper{border:none;border-radius:24px;box-shadow:0 30px 70px #04082866}
+ .lsp .askPaper small,.lsp .link{color:#1e5bbb}
+ .lsp .askPaper h1{color:#10184d;line-height:1.45;letter-spacing:-.045em;word-break:keep-all}
+ .lsp .choice{border:1px solid #d8e3f9;color:#182554;border-radius:15px;background:#f9fbff;line-height:1.6;transition:background .18s}
+ .lsp .choice i{background:#e4eeff;color:#173fb3}
+ .lsp .choice:hover,.lsp .choice.picked{border-color:#426bf5;background:#e8f1ff;color:#193d8a}
+ .lsp .choice:hover i,.lsp .primary,.lsp .choice.picked i{background:linear-gradient(135deg,#2196f3,#3d60ff);color:#fff;border:none}
+ .lsp progress{appearance:none;border:0;display:block;border-radius:9px;overflow:hidden;background:#e7ecfa}
+ .lsp progress::-webkit-progress-bar{background:#e7ecfa}
+ .lsp progress::-webkit-progress-value{background:linear-gradient(90deg,#2196f3,#7c4dff)}
+ .lspNav{display:flex;position:sticky;z-index:10;top:4px;padding:6px 5px 9px;gap:2px;background:#fff;border-radius:15px;box-shadow:0 4px 18px #0d13562e;flex-wrap:wrap}
+ .lspNav button{flex:auto;font-size:13px;white-space:nowrap;border:0;color:#46587c;padding:8px 5px;border-radius:9px}
+ .lspNav [aria-current=true]{color:white;background:#1d53ba}
+ .lspNav progress{position:absolute;bottom:1px;width:96%;left:2%;height:4px}
+ .lsp .rpt-section,.lsp #advice{scroll-margin-top:105px}
+ .lsp #advice{border-radius:22px;background:white;padding:15px;margin-top:16px}
+ .lsp .faqDesk{margin:0}.lsp .faqStrip{background:linear-gradient(180deg,#fff 30%,#daeaff);border-color:#c7d9fc}
+ .lsp .faqStrip small{color:#2655b4}
+}
+@media screen and (max-width:540px){
+ body:has(.lsp) .guideBrand{font-size:13px;padding:0}
+ .lspNav button{font-size:12px;padding:6px 4px}
+ #screen-result .chart-char-row:has(.lspArt>div+div){flex-direction:column}
+ #screen-result .chart-wrap{width:100%}
+ #screen-result .chart-char-right:has(.lspArt>div+div){width:65%}
+ .lspPicker{font-size:13px;gap:7px;padding:12px 9px}
+}
+@media print{.lspNav,.lspPicker{display:none!important}#screen-result .lspArt{max-width:170px}#screen-result .lspArt>div{max-width:86px}}
+#familyFAQ{scroll-margin-top:99px;margin:20px 0;background:#fff;border-radius:22px;overflow:hidden;color:#142458;text-align:left;word-break:keep-all;font-family:Pretendard,"Malgun Gothic",sans-serif}
+.familyBanner{padding:28px 32px 24px;position:relative;background:radial-gradient(ellipse at 100% 0%,#3986f6,transparent 65%),linear-gradient(115deg,#11174f,#19429c);color:white;isolation:isolate;overflow:hidden}
+.familyKicker{font-weight:700;letter-spacing:.03em;font-size:13px;color:#bfe4ff}
+#familyFAQ h2{color:white;font-size:34px;font-weight:850;letter-spacing:-.065em;line-height:1.2;margin:12px 0 9px}
+#familyFAQ .familyBanner p{margin:0;font-size:14px;color:#e5f1ff;line-height:1.5}
+.faqBubbles{position:absolute;right:36px;top:27px;width:126px;height:100px;z-index:-1}
+.faqBubbles i{position:absolute;display:grid;place-items:center;font:800 38px/1 Arial,sans-serif;background:#ffffff;color:#205ad0;box-shadow:0 8px 22px #10216c3d;width:80px;height:64px;border-radius:24px 24px 24px 5px;transform:rotate(-9deg)}
+.faqBubbles i+i{right:0;bottom:0;border-radius:24px 24px 5px 24px;color:#173675;background:#86f1e7;transform:rotate(7deg)}
+.familyContent{padding:20px 32px 22px}
+#familyFAQ .familyContent p{font-size:15px;line-height:1.6;margin:6px 0;color:#425470}
+#familyFAQ .familyContent>p{margin:0 0 3px;color:#35538a}
+#familyFAQ article{border:0;border-bottom:1px solid #dde5f4;padding:20px 0 19px;background:none;border-radius:0}
+#familyFAQ article small{color:#225ac5;font-weight:800;font-size:13px}
+#familyFAQ h3{font-size:19px;line-height:1.45;color:#152951;letter-spacing:-.04em;margin:5px 0}
+#familyFAQ blockquote{position:relative;display:inline-block;margin:7px 0 0;padding:10px 15px;border-radius:4px 16px 16px;background:#edf4ff;color:#124596;font-size:15px;line-height:1.5;font-weight:700}
+#familyFAQ blockquote:before{content:"";position:absolute;top:-5px;left:8px;border:6px solid transparent;border-left-color:#edf4ff}
+#familyFAQ footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:17px 0 0;margin:0;text-align:left;font-size:13px;color:#526584;background:none}
+#familyFAQ footer button{font-size:13px;color:#214bac;border-color:#cedcf3}
+@media screen and (max-width:560px){
+ .familyContent,.familyBanner{padding:18px}
+ #familyFAQ h2{font-size:26px}
+ #familyFAQ h3{font-size:18px}
+ #familyFAQ .familyBanner p{font-size:13px}
+ .faqBubbles{right:16px;top:16px;transform:scale(.54);transform-origin:right top}
+}
+@media screen and (max-width:360px){.faqBubbles{display:none}}
+@media print{
+ #familyFAQ{display:block;break-before:page;margin:0;border-radius:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ #familyFAQ .familyBanner{border-radius:16px;padding:23px 26px}
+ #familyFAQ .familyContent{padding:16px 10px 0}
+ #familyFAQ article{padding:16px 0;break-inside:avoid}
+ #familyFAQ .familyContent p,#familyFAQ blockquote{font-size:14px}
+ #familyFAQ h3{font-size:18px}
+ #familyFAQ footer{padding-top:14px}
+ body.printFamilyOnly .guideShell>*:not(#familyFAQ){display:none!important}
+ body.printFamilyOnly #familyFAQ{break-before:auto}
+}
+
+#screen-result .compare-box{background:#f3f7ff;border:1px solid #d6e5fc;color:#1d345e;word-break:keep-all}
+#screen-result .compare-box p{margin:.4em 0 0}
+#screen-result .lens{display:grid;grid-template-columns:2fr 3fr;gap:10px;margin-bottom:.65em}
+#screen-result .lens>div{background:#fff;border-radius:12px;display:grid;align-content:start;padding:1em;color:#25447b}
+#screen-result .lens>div+div{background:linear-gradient(125deg,#183992,#2460cf);color:white}
+#screen-result .lens b{font-size:1.13em;letter-spacing:-.04em}
+#screen-result .lens small,#screen-result .lens span{color:inherit;font-size:.9em}
+@media screen{
+#screen-result .report-header{background:radial-gradient(ellipse 56% 180% at 93% -75%,#7ee2ff 0,transparent 72%),linear-gradient(120deg,#091940,#193d9e 57%,#2565cb)}
+#screen-result .score-chip{border:1px solid #ffffff38;background:#ffffff14;position:relative;padding-bottom:18px;min-width:0}
+#screen-result .score-chip:after{content:"";position:absolute;inset:auto 10% 8px;height:4px;border-radius:5px;background:linear-gradient(to right,#7ae9f7 var(--amount),#ffffff33 var(--amount))}
+#screen-result .rpt-section-head{border-bottom:1px solid #e0e9ff;padding-bottom:10px}
+#screen-result .rpt-section-num{border-radius:9px;background:#eaf0ff;color:#254caa}
+#screen-result .traitIcon{display:none}
+#screen-result .compare-box{padding:20px;border-radius:18px;line-height:1.7}
+#screen-result .trait-card{border-radius:16px}
+#screen-result .lens small{margin-bottom:6px}
+#screen-result .lens b{margin-bottom:4px}
+#screen-result .lens span{font-size:13px}
+}
+@media screen and (max-width:560px){#screen-result .lens{grid-template-columns:1fr}#screen-result .compare-box{padding:12px;font-size:14px}}
+@media print{
+#screen-result .lens>div{padding:4px 8px}
+#screen-result .lens span{display:none}
+#screen-result .lens small{margin-right:8px}
+#screen-result .lens{margin-bottom:4px}
+#screen-result .compare-box p{margin:0}
+#screen-result .compare-box{font-size:11.5px}
+}

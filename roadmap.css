@@ -1,3 +1,4 @@
+.planFields [hidden]{display:none!important}
 .planFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin:16px 0}
 #content .planFields label{font-size:15px;margin:0}
 #content .planFields select{display:block;width:100%;min-width:0;background:white;padding:9px;font-size:16px}
@@ -25,8 +26,10 @@
 .scrollPlan [data-lane="연산"]{--tint:#e4f6f5;--strong:#116364}
 .scrollPlan [data-lane="사고력"],.scrollPlan [data-lane="병행"]{--tint:#fff0e5;--strong:#a24515}
 .scrollPlan [data-lane="파이널"]{--tint:#ffedf0;--strong:#ac2c52}
-.scrollPlan [data-lane="과학"]{--tint:#eaf7e9;--strong:#256348}
-.scrollPlan [data-lane="실험"]{--tint:#fff7da;--strong:#845916}
+.scrollPlan [data-lane="교과 과학"]{--tint:#eaf7e9;--strong:#256348}
+.scrollPlan [data-lane="영재원 대비"]{--tint:#fbeaf6;--strong:#8b2b67}
+.scrollPlan [data-lane="과학고 준비"]{--tint:#e4f3ff;--strong:#105780}
+.scrollPlan [data-lane="실험 과학"]{--tint:#fff7da;--strong:#845916}
 .scrollPlan td{font-weight:700;background:var(--tint)}
 .scrollPlan td.empty{background:#f7f8fa}
 .scrollPlan a{display:block;min-height:0;color:#154c98}
@@ -61,7 +64,7 @@
  #personalMap>.planGoal,#personalMap>.planWhy,#personalMap>.planTabs,#personalMap>small,#personalMap>h2{display:none}
  #personalMap .planYear[hidden],#personalMap .planYear{display:block!important;page:mapYear;break-before:page;break-inside:avoid}
  .planYear>header{font-size:12pt;padding:6px 10px}
- .planYear>header b:before{content:"안쌤 영재교육 수학 과학 온라인 학력 진단　 /　"}
+ .planYear>header b:before{content:"안쌤 영재교육 수학 과학 온라인 학습 진단　 /　"}
  .scrollPlan{overflow:visible}
  .scrollPlan table{min-width:0;font-size:9pt;line-height:1.15}
  .scrollPlan td,.scrollPlan th{padding:3px 2px}
@@ -74,6 +77,8 @@
  #personalMap .planNote{font-size:8pt;line-height:1.25;margin:2px 0 0}
  .speechList:has(.speech:nth-child(10)){grid-template-columns:repeat(4,minmax(0,1fr));gap:9px 6px;padding-top:10px}
  .speechList:has(.speech:nth-child(10)) .speech{font-size:8pt;padding:4px 6px}
+ .planYear:has(tr[data-lane]:nth-child(8)) .scrollPlan :is(img,.bookPhoto){height:26px;width:20px}
+ .planYear:has(tr[data-lane]:nth-child(8)) .scrollPlan :is(th,td){padding:2px;font-size:8pt}
  .planYear:has([data-lane="병행"]) .speech{font-size:8pt}
  .planYear:has([data-lane="병행"]) img,.planYear:has([data-lane="병행"]) .bookPhoto{width:23px;height:31px}
 }
