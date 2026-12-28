@@ -93,8 +93,7 @@ h2,h3,summary,header{break-after:avoid}
  .rubric{padding:2px 0}.rubric span{font-size:9pt}
  #content .c2m-ocr .oc-actions{display:none!important}
 }
-
-.answer .paperPad{gap:5px}
-.answer .paperPad button{min-width:38px;min-height:40px;border-radius:9px;font-variant-numeric:tabular-nums}
-.answer .paperPad button[aria-pressed=true]{background:#145bbb;color:white}
-@media(max-width:480px){.answer .paperPad{display:grid;grid-template-columns:repeat(5,1fr)}}
+.orderGroup{margin-top:14px}
+.orderGroup strong{font-size:14px;color:#465c7e}
+#points .bubble button{border-radius:12px;font-size:19px;min-width:44px;min-height:44px}
+#points .bubble button[aria-pressed=true]{background:#145bbb;color:white}

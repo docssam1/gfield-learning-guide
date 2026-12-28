@@ -96,14 +96,14 @@ function resetExam(){
  for(const photo of photos.values())photo.dispose?.();
  photos.clear();draft={M:[],S:[]};graded=null;marks={M:[],S:[]};g=0;subject='M';mathStep=deep='';
 }
-// The picture-only templates supply no count. These keys enter numbers, not inferred options.
-const paperNumber=q=>q.id.startsWith('M')&&q.labels?.length===1&&q.labels[0].startsWith('보기 번호');
+// A missing illustration carries no evidence for a range of valid choices.
+const paperNumber=q=>q.id.startsWith('M')&&!q.slots&&q.labels?.length===1&&q.labels[0].startsWith('보기 번호');
 function paperPicks(value=''){
  return value.normalize('NFKC').trim().split(/[\s,、]+/).filter(Boolean).map(Number);
 }
-function paperPad(i){
- return '<div class="bubble paperPad" role="group" aria-label="시험지 번호 빠른 입력">'+
-  Array.from({length:9},(_,n)=>`<button type="button" data-paper="${n+1}" aria-pressed="false" aria-label="${i+1}번 보기 번호 ${n+1}">${n+1}</button>`).join('')+'</div>';
+function symbols(labels,i,slot=-1,name='보기'){
+ return `<div class="bubble" role="group" aria-label="${i+1}번 ${esc(name)}">${labels.map((label,k)=>
+  `<button type="button" ${slot<0?'data-pickno="'+(k+1)+'"':'data-slot="'+slot+'" data-order="'+(k+1)+'"'} aria-label="${i+1}번 ${esc(name)} ${esc(label)}" aria-pressed="false">${esc(label)}</button>`).join('')}</div>`;
 }
 function answerState(q,a){
  if(a.blank)return '빈칸';
@@ -120,11 +120,12 @@ function answerState(q,a){
  return vs.every(Boolean)?'완료':'일부 입력';
 }
 function answerRow(q,i){
- const a=draft[subject][i],type=q.kind==='essay'?'서술형':q.kind==='many'||q.kind==='list'?'복수 선택':q.kind==='one'||paperNumber(q)?'한 개 선택':'단답형';
- const control=q.choices?'<div class="bubble">'+q.choices.map((label,k)=>`<button type="button" data-pickno="${k+1}" aria-label="${i+1}번 보기 ${esc(label)}" aria-pressed="${!!a.picks?.includes(k+1)}">${esc(label)}</button>`).join('')+'</div>':
+ const a=draft[subject][i],type=q.slots?'순서대로 선택':q.kind==='essay'?'서술형':q.kind==='many'||q.kind==='list'?'복수 선택':q.kind==='one'||paperNumber(q)?'한 개 선택':'단답형';
+ const control=q.choices?symbols(q.choices,i):
+ q.slots?q.slots.map((labels,k)=>`<div class="orderGroup"><strong>${esc(q.labels[k])}</strong>${symbols(labels,i,k,q.labels[k])}</div>`).join(''):
  q.kind==='essay'?`<textarea data-writing maxlength="1600" rows="3" aria-label="${i+1}번 서술형 답안" placeholder="시험지에 쓴 답을 그대로 입력하세요.">${esc(a.text)}</textarea>
  <details class="photo" data-photo="${q.id}"><summary>손글씨 사진으로 입력</summary><div></div></details>`:
- (paperNumber(q)?paperPad(i):'')+'<div class="shorts">'+q.labels.map((l,k)=>`<label>${esc(l)}<input data-field="${k}" autocomplete="off" maxlength="80" aria-label="${i+1}번 ${esc(l)}" value="${esc(a.values?.[k])}" inputmode="${q.words||q.kind==='list'?'text':'numeric'}" placeholder="${q.kind==='list'?'예시　1, 3':q.words?'글자 입력':'숫자 입력'}"></label>`).join('')+'</div>';
+ '<div class="shorts">'+q.labels.map((l,k)=>`<label>${esc(l)}<input data-field="${k}" autocomplete="off" maxlength="80" aria-label="${i+1}번 ${esc(l)}" value="${esc(a.values?.[k])}" inputmode="${q.words||q.kind==='list'?'text':'numeric'}" placeholder="${q.kind==='list'?'예시　1, 3':q.words?'글자 입력':'숫자 입력'}"></label>`).join('')+'</div>';
  return `<section class="answer" data-idx="${i}" tabindex="-1"><header><strong>${i+1}번</strong><span>${type} · ${q.max}점</span><em></em><button type="button" data-blank aria-pressed="${!!a.blank}">빈칸</button></header>${control}</section>`;
 }
 function update(row){
@@ -135,8 +136,7 @@ function update(row){
   el.querySelector('em').textContent=flag;
   el.dataset.state=flag;
   el.querySelector('[data-blank]').setAttribute('aria-pressed',!!a.blank);
-  const nums=paperPicks(a.values?.[0]);
-  el.querySelectorAll('[data-paper]').forEach(b=>b.setAttribute('aria-pressed',!a.blank&&nums.includes(+b.dataset.paper)));
+  el.querySelectorAll('[data-slot]').forEach(b=>b.setAttribute('aria-pressed',!a.blank&&a.values?.[+b.dataset.slot]===b.dataset.order));
   el.querySelectorAll('[data-pickno]').forEach(b=>b.setAttribute('aria-pressed',!a.blank&&!!a.picks?.includes(+b.dataset.pickno)));
  }
  $('#done').textContent=titles[s]+'　'+states.filter(x=>x==='완료').length+'개 입력　·　빈칸 '+states.filter(x=>x==='빈칸').length+'개　·　총 '+states.length+'문항';
@@ -146,7 +146,7 @@ function entry(){
  const s=subject;
  for(const s of ['M','S'])if(!draft[s].length)draft[s]=forms[s+g].map(q=>({id:q.id}));
  show(`<small>초등 ${g}학년　·　${data.assessment[s+g].version}</small><h2>시험지 답안 입력</h2>
- <p>${s==='M'?forms[s+g].some(paperNumber)?'그림 문제는 시험지에 있는 보기 번호만 누르거나 직접 입력하세요. 번호판의 숫자는 보기 개수와 다를 수 있습니다.':'푼 답을 번호 순서대로 옮겨 적으세요.':'보기에 표시한 번호를 모두 선택하고 서술형 답안을 입력하세요.'} 풀지 않은 문항은 ‘빈칸’을 누릅니다.</p>
+ <p>${s==='M'?forms[s+g].some(paperNumber)?'보기 기호를 선택하세요. 입력칸이 있는 그림 문제는 시험지의 보기 번호를 적으세요.':'푼 답을 번호 순서대로 옮겨 적으세요.':'보기에 표시한 번호를 모두 선택하고 서술형 답안을 입력하세요.'} 풀지 않은 문항은 ‘빈칸’을 누릅니다.</p>
  <div class="stick"><div class="tabs">${['M','S'].map(code=>`<button data-act="tab:${code}" aria-pressed="${code===s}">${titles[code]}</button>`).join('')}</div><p id="done"></p></div>
  <div id="points">${forms[s+g].map(answerRow).join('')}</div>
  ${btn('skip','남은 미입력 문항만 빈칸 처리','full')}<p role="alert" class="alert" id="notice"></p>
@@ -186,12 +186,11 @@ root.oninput=e=>{
 function pick(b){
  const row=b.closest('.answer'),i=+row.dataset.idx,q=spec(subject,i),a=draft[subject][i];
  if(b.hasAttribute('data-blank'))a.blank=!a.blank;
- else if(b.hasAttribute('data-paper')){
-  const n=+b.dataset.paper,prev=a.blank?[]:paperPicks(a.values?.[0]).filter(k=>Number.isSafeInteger(k)&&k>0);
-  const next=prev.includes(n)?prev.filter(k=>k!==n):q.kind==='list'?[...new Set([...prev,n])].sort((a,b)=>a-b):[n];
+ else if(b.hasAttribute('data-slot')){
+  if(a.blank||!a.values)a.values=q.slots.map(()=>'');
   delete a.blank;
-  a.values=[next.join(', ')];
-  row.querySelector('[data-field]').value=a.values[0];
+  const k=+b.dataset.slot;
+  a.values[k]=a.values[k]===b.dataset.order?'':b.dataset.order;
  }
  else{
   delete a.blank;const n=+b.dataset.pickno,old=a.picks||[];
@@ -277,7 +276,7 @@ async function evaluateAnswers(job){
 
 function submitted(s,i){
  const q=spec(s,i),a=draft[s][i];
- return a.blank?'빈칸':q.choices?a.picks.map(n=>q.choices[n-1]).join(', '):q.kind==='essay'?a.text:a.values?.length?q.labels.map((_,k)=>a.values[k]||'—').join(' · '):'';
+ return a.blank?'빈칸':q.choices?a.picks.map(n=>q.choices[n-1]).join(', '):q.kind==='essay'?a.text:q.slots?q.slots.map((labels,k)=>labels[Number(a.values?.[k])-1]||'—').join(' → '):a.values?.length?q.labels.map((_,k)=>a.values[k]||'—').join(' · '):'';
 }
 function attachInk(){
  for(const [i,r] of graded.S.entries()){
@@ -298,7 +297,7 @@ function result(){
 }
 root.onclick=async e=>{
  const b=e.target.closest('button');if(!b||b.closest('.c2m-ocr'))return;
- if(b.matches('[data-pickno],[data-paper],[data-blank]')){pick(b);return}
+ if(b.matches('[data-pickno],[data-slot],[data-blank]')){pick(b);return}
  if(!b.dataset.act)return;
 
  const [op,arg]=b.dataset.act.split(':');
@@ -363,7 +362,7 @@ async function route(){
  try{
   data??=await fetch('metrics.json').then(r=>r.json());
   if(key==='exam'&&!forms){
-   const input=await fetch('forms.json?v=ea4bc879').then(r=>r.json());
+   const input=await fetch('forms.json?v=ea4bc879-2').then(r=>r.json());
    forms=input.forms;revision=input.revision;
    for(const [k,{items}] of Object.entries(data.assessment))
     if(forms[k].length!==items.length||items.some((q,i)=>q[0]!==forms[k][i].max)){forms=null;throw Error()}
