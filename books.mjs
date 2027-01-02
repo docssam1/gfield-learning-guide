@@ -17,12 +17,12 @@ export function recommendPace(perf){
  const follow=consolidate?'활용':'심화';
  const term=4;
  const delta=thinkingReady&&(w.review.length>=2||r.accuracy<75)?1:0;
- const stats=(a,label)=>a?`${label} ${a.count}문항 중 ${a.filled}개 응답 · ${a.correct}개 정답`:'수학 진단 전';
- const schoolAction=!schoolReady?'응답을 더 확인한 뒤 두 번째 교재를 정합니다.':repeated?'「'+repeated.unit+'」 오답을 새 조건에 적용합니다.':
-   w?.review.length>=2?'문장제에서 수와 단위의 관계를 먼저 찾습니다.':consolidate?'배운 유형을 새 문제에 적용합니다.':'풀이의 근거를 설명하면 심화로 이어갑니다.';
- const thinkingAction=!thinkingReady?'풀이를 더 확인한 뒤 조정합니다.':w.review.length>=2?'문장제의 조건을 식으로 옮기는 연습을 늘립니다.':
+ const stats=(a,label)=>a?`${label} ${a.count}문항 중 ${a.correct}문항 정답${a.count>a.filled?' · 빈칸 '+(a.count-a.filled)+'개':''}`:'수학 진단 전';
+ const schoolAction=!schoolReady?'답을 쓰지 않은 문제를 먼저 풀어 본 뒤 심화 교재를 정하세요.':repeated?'「'+repeated.unit+'」에서 틀린 문제를 다시 풀고, 숫자를 바꿔 한 번 더 풀어 보세요.':
+   w?.review.length>=2?'문장제에서 수와 단위의 관계를 먼저 찾습니다.':consolidate?'배운 유형을 새 문제에 적용합니다.':'왜 그렇게 풀었는지 설명할 수 있으면 심화 문제를 시작하세요.';
+ const thinkingAction=!thinkingReady?'아이가 어디서 막혔는지 풀이를 함께 살펴보세요.':w.review.length>=2?'문장제의 조건을 식으로 옮기는 연습을 늘립니다.':
    delta>0?'그림으로 조건을 정리하고 풀이를 설명합니다.':
-   w.completion<100?'남은 문장제에서 첫 식을 확인합니다.':'한 조건씩 바꾸어 다시 풉니다.';
+   w.completion<100?'답을 쓰지 않은 문장제는 어떤 식을 세울지부터 이야기해 보세요.':'문제의 조건을 하나 바꾸고 답이 어떻게 달라질지 물어보세요.';
  return {term,follow,first:'디딤돌 기본+응용',delta,schoolReady,thinkingReady,
    schoolReason:stats(s,'교과')+'. '+schoolAction,
    thinkingReason:stats(r,'사고력')+(w?' (문장제 '+w.count+'개 중 '+w.correct+'개 정답)':'')+'. '+thinkingAction};
@@ -126,7 +126,7 @@ export function alignBooks(code,raw,done=false,size=12,parallel=false){
  const delay=pauses.filter(Boolean).length,review=calc.filter(c=>!c[0]).length;
  const note=!raw?.book?'연산 진도를 입력하면 교과와의 간격을 확인합니다.':
   (delay?`연산이 뒤처지는 ${delay}개월은 교과를 복습합니다. `:'')+
-  (review?`세 학기 앞서지 않도록 ${review}개월은 연산을 복습합니다.`:delay?'':'연산을 교과와 같은 학기부터 두 학기 앞까지로 맞췄습니다.');
+  (review?`교과보다 세 학기 이상 앞서지 않도록 3년 중 총 ${review}개월을 연산 복습에 배정했습니다.`:delay?'':'연산을 교과와 같은 학기부터 두 학기 앞까지로 맞췄습니다.');
  return {terms,calc,phases,pauses,gaps,note};
 }
 

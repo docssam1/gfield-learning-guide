@@ -109,3 +109,5 @@
 
 .pathsFile{display:inline-block;color:#184da2;font-size:14px;font-weight:bold;padding:10px 0}
 @media print{#content .rpage a.pathsFile{display:none!important}}
+
+.rpage .bookStart :is(th,td):nth-child(2){width:6.5em;white-space:nowrap}

@@ -1,5 +1,5 @@
 import {suggestScience,routes} from './science-paths.mjs?v=8';
-import {alignBooks,schoolSequence,volumes,calcBooks,recommendPace,scienceYear,photo,bookLinks,giftedLinks,sources,gradeTags,story} from './books.mjs';
+import {alignBooks,schoolSequence,volumes,calcBooks,recommendPace,scienceYear,photo,bookLinks,giftedLinks,sources,gradeTags,story} from './books.mjs?v=11';
 
 const range=n=>Array.from({length:n},(_,i)=>i);
 const offices={서울:'www.sen.go.kr',부산:'www.pen.go.kr',대구:'www.dge.go.kr',인천:'www.ice.go.kr',광주:'www.gen.go.kr',대전:'www.dje.go.kr',울산:'use.go.kr',세종:'www.sje.go.kr',경기:'www.goe.go.kr',강원:'www.gwe.go.kr',충북:'www.cbe.go.kr',충남:'www.cne.go.kr',전북:'www.jbe.go.kr',전남:'www.jne.go.kr',경북:'www.gbe.kr',경남:'www.gne.go.kr',제주:'www.jje.go.kr'};

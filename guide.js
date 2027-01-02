@@ -1,8 +1,8 @@
-import {report} from './report.mjs?v=9';
+import {report} from './report.mjs?v=11';
 import {avatarPicker,traitFields,traitResult} from './traits.js';
 import {identify} from './identify.js';
 import {familyFAQ} from './family-faq.js';
-import {backgroundFields,studyFields,planFromStudy} from './roadmap.mjs?v=8';
+import {backgroundFields,studyFields,planFromStudy} from './roadmap.mjs?v=11';
 const $=s=>document.querySelector(s),root=$('#content');
 let prefs={},adjusting=false;
 
